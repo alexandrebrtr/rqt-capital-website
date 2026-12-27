@@ -14,15 +14,15 @@
     const journey = $('.journey'), stage = $('.stage'), track = $('.track'), opening = $('.opening');
     const panels = $$('.panel'), ruler = $('.ruler'), more = $('.more'), ring = $('.ring'), footer = $('footer');
 
-    /* ---------- the two lake scenes ---------- */
+    /* ---------- the two scenes in front of New York ---------- */
 
-    const scene = element => {
-        let quality = 1, before = 0, sum = 0, count = 0, settled = false;
+    const scene = (element, place) => {
+        let skyline = null, quality = 1, before = 0, sum = 0, count = 0, settled = false;
         // a still picture takes over when the scene cannot be drawn
         const onfail = () => {
             view.off = true;
             const picture = document.createElement('div');
-            picture.className = 'lake off';
+            picture.className = 'skyline off';
             view.element.replaceWith(picture);
             view.element = picture;
         };
@@ -30,10 +30,16 @@
         const view = {
             element,
             off: false,
-            live: () => lake?.ready,
-            draw: (...args) => lake?.draw(...args),
+            live: () => skyline?.ready,
+            start() {
+                if (skyline || view.off) return;
+                skyline = Skyline(element, { place, still, onready, onfail });
+                if (!skyline) onfail();
+                view.resize();
+            },
+            draw: (...args) => skyline?.draw(...args),
             resize(room) {
-                lake?.resize(Math.min(1.5, devicePixelRatio || 1) * quality, room);
+                skyline?.resize(Math.min(1.5, devicePixelRatio || 1) * quality, room);
                 onready();
             },
             // Too slow? Draw with fewer pixels, as long as it really makes a difference
@@ -56,12 +62,14 @@
                 }
             }
         };
-        const lake = Lake(element, { image: 'img/landscape.webp', still, onready, onfail });
-        if (!lake) onfail();
         return view;
     };
-    const first = scene($('.stage .lake'));
-    const second = scene($('footer .lake'));
+    const first = scene($('.stage .skyline'), 'harbour');
+    const second = scene($('footer .skyline'), 'bridge');
+    first.start();
+    // The second scene waits until the first has settled, or until it comes near
+    setTimeout(second.start, 7000);
+    new IntersectionObserver(entries => entries[0].isIntersecting && second.start(), { rootMargin: '100% 0px' }).observe(footer);
 
     /* ---------- the four solids ---------- */
 
@@ -207,6 +215,7 @@
         const middle = scrollY + innerHeight / 2;
         const approach = still ? $('#approach').offsetTop : journey.offsetTop + (stops[1] + innerHeight) / 2;
         const id = middle >= $('#contact').offsetTop ? 'contact'
+            : middle >= $('#progress').offsetTop ? 'progress'
             : middle >= $('#firm').offsetTop ? 'firm'
             : middle >= approach ? 'approach' : 'top';
         for (const link of links) {

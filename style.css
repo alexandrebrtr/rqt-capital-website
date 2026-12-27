@@ -137,7 +137,7 @@ svg {
     overflow: hidden;
 }
 
-.lake {
+.skyline {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -145,10 +145,15 @@ svg {
     height: 100svh;
 }
 
-/* Still picture of the lake, for browsers that cannot draw it */
-html:not(.js) .lake,
-.lake.off {
-    background: var(--night) url("img/lake.webp") 50% 50% / cover;
+/* Still picture of the scene, for browsers that cannot draw it */
+html:not(.js) .skyline,
+.skyline.off {
+    background: var(--night) url("img/skyline.webp") 87% 50% / cover;
+}
+
+html:not(.js) footer .skyline,
+footer .skyline.off {
+    background: var(--night) url("img/bridge.webp") 50% 50% / cover;
 }
 
 html:not(.js) .panel canvas {
@@ -286,7 +291,8 @@ h1 {
 }
 
 /* Four open corners, two short ticks each */
-.panel::before {
+.panel::before,
+.figures dl div::before {
     content: "";
     position: absolute;
     inset: 0 -1px;
@@ -390,11 +396,13 @@ h1 {
 
 /* Firm */
 .firm,
+.progress,
 .contact {
     padding: clamp(110px, 17vh, 190px) var(--gutter) 0;
 }
 
 .firm h2,
+.progress h2,
 .contact h2 {
     font-size: clamp(33px, 4.15vw, 84px);
     line-height: 1.1;
@@ -414,20 +422,20 @@ h1 {
     text-wrap: pretty;
 }
 
-dl {
+.firm dl {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     margin-top: clamp(56px, 9vh, 110px);
     border-top: 1px solid var(--line);
 }
 
-dl div {
+.firm dl div {
     padding: 26px 24px 58px;
     border-bottom: 1px solid var(--line);
     border-left: 1px solid var(--line);
 }
 
-dl div:nth-child(3n + 1) {
+.firm dl div:nth-child(3n + 1) {
     padding-left: 0;
     border-left: 0;
 }
@@ -436,12 +444,129 @@ dt {
     font-size: 15px;
 }
 
-dd {
+dd,
+.steps h3 {
     margin-top: 6px;
     font-size: clamp(20px, 1.65vw, 30px);
     line-height: 1.25;
     letter-spacing: -0.025em;
     color: var(--white);
+}
+
+/* Progress: a string of pearls, lit as far as we have come */
+.steps {
+    --bead: radial-gradient(circle, var(--mint) 1.4px, transparent 2px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: clamp(64px, 11vh, 130px);
+    list-style: none;
+}
+
+.steps li {
+    position: relative;
+    padding: 66px clamp(20px, 2.6vw, 48px) 0 0;
+}
+
+.steps li::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 44px;
+    right: 8px;
+    height: 6px;
+    background: var(--bead) 0 50% / 13px 6px;
+}
+
+.steps li::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 37% 16%, #fbfffe, #d5e4e0 22%, #8ea39f 44%, #394745 66%, #1c2524 84%, #485755);
+}
+
+.steps .now::before,
+.steps .next::before {
+    opacity: 0.32;
+}
+
+.steps .next::before {
+    -webkit-mask-image: linear-gradient(90deg, #000, transparent);
+    mask-image: linear-gradient(90deg, #000, transparent);
+}
+
+.steps .now::after {
+    box-shadow: 0 0 0 5px var(--black), 0 0 0 6.5px var(--accent);
+}
+
+.steps .next::after {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px #7d8b88;
+}
+
+.steps h3 {
+    font-weight: 400;
+}
+
+.steps p {
+    margin-top: 12px;
+    text-wrap: pretty;
+}
+
+.steps .state {
+    margin: 0;
+    font-size: 15px;
+}
+
+.now .state {
+    color: var(--accent);
+}
+
+.figures {
+    margin-top: clamp(84px, 14vh, 160px);
+}
+
+.figures h3 {
+    font-size: clamp(25px, 2.35vw, 46px);
+    font-weight: 430;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    color: var(--white);
+}
+
+.figures dl {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(14px, 2vw, 32px);
+    margin: clamp(30px, 4.5vh, 52px) 0;
+}
+
+.figures dl div {
+    position: relative;
+    padding: clamp(24px, 2.4vw, 44px) clamp(22px, 2.4vw, 44px) clamp(28px, 3vw, 54px);
+    border: solid var(--line);
+    border-width: 0 1px;
+    container-type: inline-size;
+}
+
+.figures dd {
+    margin-top: clamp(14px, 1.6vw, 30px);
+    font-size: 62px;
+    font-size: min(35cqi, 160px);
+    font-weight: 380;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.figures p {
+    max-width: 46em;
+    font-size: 16px;
+    text-wrap: pretty;
 }
 
 /* Contact */
@@ -511,7 +636,7 @@ form .button:disabled {
     font-size: 17px;
 }
 
-/* Footer: the lake again */
+/* Footer: New York again, from the Brooklyn Bridge */
 footer {
     position: relative;
     display: grid;
@@ -526,7 +651,13 @@ footer {
     color: #cbd5d2;
 }
 
-footer .lake {
+@media (min-width: 1200px) {
+    footer {
+        grid-template-columns: 1fr auto;
+    }
+}
+
+footer .skyline {
     -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 62%, rgb(0 0 0 / 0.3) 88%);
     mask-image: linear-gradient(transparent, #000 32%, #000 62%, rgb(0 0 0 / 0.3) 88%);
 }
@@ -545,6 +676,11 @@ footer p {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px 28px;
+}
+
+.credit {
+    color: inherit;
+    text-decoration-color: rgb(203 213 210 / 0.35);
 }
 
 /* Pointer, only where the page moves sideways */
@@ -609,6 +745,7 @@ footer p {
 
     h1,
     .firm h2,
+    .progress h2,
     .contact h2 {
         font-size: 5.6vw;
     }
@@ -624,18 +761,45 @@ footer p {
         height: 64%;
     }
 
-    dl {
+    .firm dl {
         grid-template-columns: 1fr 1fr;
     }
 
-    dl div:nth-child(n) {
+    .firm dl div:nth-child(n) {
         padding: 22px 20px 34px;
         border-left: 1px solid var(--line);
     }
 
-    dl div:nth-child(2n + 1) {
+    .firm dl div:nth-child(2n + 1) {
         padding-left: 0;
         border-left: 0;
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
+
+    .steps li {
+        padding: 4px 0 52px 62px;
+    }
+
+    .steps li:last-child {
+        padding-bottom: 0;
+    }
+
+    .steps li::before {
+        top: 44px;
+        right: auto;
+        bottom: 8px;
+        left: 14px;
+        width: 6px;
+        height: auto;
+        background: var(--bead) 50% 0 / 6px 13px;
+    }
+
+    .steps .next::before {
+        -webkit-mask-image: linear-gradient(#000, transparent);
+        mask-image: linear-gradient(#000, transparent);
     }
 
     .close {
@@ -650,6 +814,7 @@ footer p {
 
     .bar {
         top: 14px;
+        gap: 4px;
     }
 
     .pill {
@@ -658,11 +823,11 @@ footer p {
 
     .pill a,
     .pill span {
-        padding: 8px 13px;
+        padding: 8px clamp(8px, 4.4vw - 8px, 13px);
     }
 
     .logo {
-        padding: 0 13px;
+        padding: 0 11px;
     }
 
     .logo span,
@@ -676,6 +841,7 @@ footer p {
 
     h1,
     .firm h2,
+    .progress h2,
     .contact h2 {
         font-size: 7.4vw;
     }
@@ -684,13 +850,28 @@ footer p {
         display: none;
     }
 
-    dl {
+    .firm dl {
         grid-template-columns: 1fr;
     }
 
-    dl div:nth-child(n) {
+    .figures dl {
+        grid-auto-flow: row;
+    }
+
+    .figures dd {
+        font-size: 62px;
+    }
+
+    .firm dl div:nth-child(n) {
         padding: 18px 0 22px;
         border-left: 0;
+    }
+}
+
+/* The four links need the whole width */
+@media (max-width: 355px) {
+    .logo {
+        display: none;
     }
 }
 
@@ -760,7 +941,9 @@ footer p {
 
     @supports (animation-timeline: view()) {
         .statement,
-        dl,
+        .firm dl,
+        .steps,
+        .figures > *,
         .contact > * {
             animation: rise linear both;
             animation-timeline: view();
