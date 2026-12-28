@@ -1,4 +1,4 @@
-/* The two scenes: the letters RQT (logo.js) above the water, in front of the Louvre (louvre.js).
+/* The two scenes: the letters RQT (logo.js) above the water, in front of Paris (paris.js).
    This file adds the broken reflection, the glow of the lights and the colours. */
 (() => {
     // Fixed random numbers, so that every visit looks the same
@@ -11,7 +11,7 @@ precision highp float;
 uniform vec2 uSize;        // canvas in pixels
 uniform float uHorizon;    // height of the waterline, from the bottom, 0 to 1
 uniform float uTime;
-uniform vec2 uView;        // width and height of the picture of the Louvre, in screen heights
+uniform vec2 uView;        // width and height of the picture of Paris, in screen heights
 uniform sampler2D uMap, uNoise;
 
 vec3 tone(float l) {
@@ -74,7 +74,7 @@ void main() {
         const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
         if (!gl) return null;
 
-        let ready = false, scale = 1, program, triangle, logo, louvre, u;
+        let ready = false, scale = 1, program, triangle, logo, paris, u;
 
         const setup = () => {
             gl.activeTexture(gl.TEXTURE1);
@@ -91,7 +91,7 @@ void main() {
             }
             gl.linkProgram(program);
             logo = Logo(gl);
-            louvre = Louvre(gl, place, logo);
+            paris = Paris(gl, place, logo);
             if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('The scene did not compile');
             gl.useProgram(program);
             triangle = gl.createVertexArray();
@@ -109,9 +109,10 @@ void main() {
             resize(scale);
             onready?.();
         };
-        const begin = () => {
+        const begin = async () => {
             try {
-                setup();
+                await Paris.load(place);
+                if (!gl.isContextLost()) setup();
             } catch (error) {
                 console.warn('The animated scene is not available:', error);
                 onfail?.();
@@ -137,18 +138,20 @@ void main() {
             const wide = w / h;
             const narrow = wide < 0.9;
             const { left = 0, top = 0, bottom = h } = room;
-            // On a phone the text stands in the water, below the pyramid
-            horizon = narrow ? Math.min(0.54, Math.max(0.44, 1 - bottom / h)) : 0.38;
+            const low = h < 540 && !narrow;
+            // On a small screen the text stands in the water, below the houses
+            horizon = narrow || low ? Math.min(0.54, Math.max(narrow ? 0.44 : 0.38, 1 - bottom / h)) : 0.38;
             // All lengths are in screen heights, up from the waterline. The letters are 100 units high
-            const zoom = h < 540 && !narrow ? 0.55 : 1;     // a wider view on a very low screen
-            const over = Louvre.clear(place, wide, narrow, zoom);
-            const roof = 1 - horizon - top / h, floor = Math.max(1 - horizon - bottom / h, over);
-            unit = Math.min(0.0021, (narrow ? 0.74 : 0.30) * wide / Logo.width, (w - left) / h * 0.86 / Logo.width, (roof - floor) / 124);
-            middle = left / 2 / h;
-            centre = Math.min(roof - unit * 62, Math.max(floor + unit * 62, place === 'axis' ? (roof + floor) / 2 : (1 - horizon) * 0.67));
+            const high = 1 - horizon, roof = high - top / h;
+            const frame = Paris.frame(place, { wide, narrow, low, high, free: roof });
+            const floor = Math.max(high - bottom / h, frame.sky[1]);
+            const from = Math.max(left / h - wide / 2, frame.sky[0]), until = wide / 2 - (frame.sky[0] > -wide / 2 ? 0.06 * wide : 0);
+            unit = Math.min(0.0021, (narrow ? 0.74 : 0.30) * wide / Logo.width, (until - from) * 0.94 / Logo.width, (roof - floor) / 124);
+            middle = (from + until) / 2;
+            centre = Math.min(roof - unit * 62, Math.max(floor + unit * 62, place === 'street' ? (roof + floor) / 2 : high * 0.67));
             if (!ready) return;
-            const view = [wide * 1.06, 1 - horizon];
-            louvre.resize(Math.round(canvas.height * view[0]), Math.round(canvas.height * view[1]), ...view, wide, narrow, zoom);
+            const view = [wide * 1.06, high];
+            paris.resize(Math.round(canvas.height * view[0]), Math.round(canvas.height * view[1]), view, frame);
             gl.useProgram(program);
             gl.uniform2f(u.uSize, canvas.width, canvas.height);
             gl.uniform2f(u.uView, ...view);
@@ -166,7 +169,7 @@ void main() {
                 turn: [look[0] * 0.30 + (still ? -0.24 : 0.24 * Math.sin(now * 0.29 - 1.3)), look[1] * -0.14 + 0.05],
                 come: [0, 1, 2].map(i => Math.min(1, Math.max(0, (now - 0.35 - i * 0.22) / 1.7)))
             });
-            louvre.draw(now, look[0], pan, Math.max(leave, (1 - Math.min(1, now / 5)) ** 3));
+            paris.draw(now, look[0], pan, Math.max(leave, (1 - Math.min(1, now / 5)) ** 3));
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.useProgram(program);
             gl.bindVertexArray(triangle);

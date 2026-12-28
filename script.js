@@ -14,10 +14,10 @@
     const journey = $('.journey'), stage = $('.stage'), track = $('.track'), opening = $('.opening');
     const panels = $$('.panel'), ruler = $('.ruler'), more = $('.more'), ring = $('.ring'), footer = $('footer');
 
-    /* ---------- the two scenes in front of the Louvre ---------- */
+    /* ---------- the two scenes in front of Paris ---------- */
 
     const scene = (element, place) => {
-        let skyline = null, room, quality = 1, before = 0, sum = 0, count = 0, settled = false;
+        let skyline = null, room, quality = 1, before = 0, sum = 0, count = 0, settled = false, born = null;
         // a still picture takes over when the scene cannot be drawn
         const onfail = () => {
             view.off = true;
@@ -30,7 +30,8 @@
         const view = {
             element,
             off: false,
-            live: () => skyline?.ready,
+            // seconds since the scene is there: its photograph may arrive after the page
+            age: time => (skyline?.ready ? time - (born ??= time) : 0),
             start() {
                 if (skyline || view.off) return;
                 skyline = Skyline(element, { place, still, onready, onfail });
@@ -65,8 +66,8 @@
         };
         return view;
     };
-    const first = scene($('.stage .skyline'), 'court');
-    const second = scene($('footer .skyline'), 'axis');
+    const first = scene($('.stage .skyline'), 'quays');
+    const second = scene($('footer .skyline'), 'street');
     first.start();
     // The second scene waits until the first has settled, or until it comes near
     setTimeout(second.start, 7000);
@@ -155,8 +156,9 @@
         track.style.transform = `translate3d(${-position}px, 0, 0)`;
         const along = position / stops[1];
         const gone = smooth(0.24, 0.72, along);
-        first.element.style.opacity = (1 - gone) * (first.off ? 1 : first.live() ? smooth(0, 0.9, time) : 0);
-        if (gone < 1) first.draw(time, look, clamp(along), position / width);
+        const age = first.age(time);
+        first.element.style.opacity = (1 - gone) * (first.off ? 1 : smooth(0, 0.9, age));
+        if (gone < 1) first.draw(age, look, clamp(along), position / width);
         more.style.opacity = 1 - smooth(0.05, 0.3, along);
         for (const s of solids) {
             const from = (s.centre - position - width / 2) / width;
@@ -171,6 +173,7 @@
 
     const drawFooter = time => {
         const seen = (scrollY + innerHeight - footer.offsetTop) / footer.offsetHeight;
+        if (!second.off) second.element.style.opacity = smooth(0, 0.9, second.age(time));
         second.draw(time + 10, look, 1 - smooth(0.3, 0.97, seen), 0);
     };
 
@@ -193,12 +196,13 @@
         if (seen.has(stage)) {
             position += (target() - position) * (1 - Math.exp(-dt * (coarse ? 26 : 10)));
             if (Math.abs(target() - position) < 0.1) position = target();
-            drawStage(time);
+            // Before drawing: a scene that changes size is empty until it is drawn again
             if (time > 1.5 && position < stops[1] * 0.7) first.watch(ms);
+            drawStage(time);
         }
         if (seen.has(footer)) {
-            drawFooter(time);
             second.watch(ms);
+            drawFooter(time);
         }
         requestAnimationFrame(frame);
     };

@@ -4,18 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RQT Capital | Quantitative trading firm</title>
-    <meta name="description" content="RQT Capital is a quantitative trading firm based in Paris. It researches, builds and tests its own systematic strategies for equity index markets.">
+    <meta name="description" content="RQT Capital is a quantitative trading firm in the making, based in Paris. It researches, builds and tests its own systematic strategies for equity index markets.">
     <meta name="theme-color" content="#1d2524">
     <link rel="canonical" href="https://alexandrebrtr.github.io/rqt-capital-website/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="RQT Capital">
-    <meta property="og:description" content="Quantitative trading firm. Systematic trading for our own account, from Paris.">
+    <meta property="og:description" content="A quantitative trading firm in the making. Systematic trading for our own account, from Paris.">
     <meta property="og:url" content="https://alexandrebrtr.github.io/rqt-capital-website/">
     <meta property="og:image" content="https://alexandrebrtr.github.io/rqt-capital-website/img/share.jpg">
-    <meta property="og:image:alt" content="The RQT logo above the glass pyramid of the Louvre at night">
+    <meta property="og:image:alt" content="The RQT logo in the night sky above the Pont Neuf and Notre-Dame, in Paris">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="img/icon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="img/quays.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="style.css">
     <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -43,7 +44,7 @@
                 <div class="track">
                     <div class="opening">
                         <h1>Systematic trading <br>for our own account</h1>
-                        <p>RQT Capital is a quantitative trading firm based in Paris. We research, build and test our own strategies for equity index markets.</p>
+                        <p>RQT Capital is a quantitative trading firm in the making, based in Paris. We research, build and test our own strategies for equity index markets.</p>
                         <div class="actions">
                             <a class="button" href="#approach">Our approach
                                 <svg viewBox="0 0 16 10" width="16" height="10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4"/></svg>
@@ -69,7 +70,7 @@
                         <article class="panel">
                             <canvas data-solid="sphere" aria-hidden="true"></canvas>
                             <h2>Automated execution</h2>
-                            <p>Our software turns signals into orders and sends them straight to the broker through its API, without manual input.</p>
+                            <p>Our software is built to turn signals into orders and send them straight to the broker through its API, without manual input.</p>
                         </article>
                         <article class="panel">
                             <canvas data-solid="cube" aria-hidden="true"></canvas>
@@ -93,7 +94,7 @@
                 <div><dt>Markets</dt><dd>US equity indices</dd></div>
                 <div><dt>Strategies</dt><dd>Systematic, researched in-house</dd></div>
                 <div><dt>Software</dt><dd>Our own, written in Python</dd></div>
-                <div><dt>Based in</dt><dd>Paris, France, since 2026</dd></div>
+                <div><dt>Status</dt><dd>Personal research project, not yet incorporated</dd></div>
                 <div><dt>Founder</dt><dd><a href="https://www.linkedin.com/in/alexandre-berthier-dg" target="_blank" rel="noopener noreferrer">Alexandre Berthier de Grandry</a></dd></div>
             </dl>
         </section>
@@ -101,7 +102,7 @@
         <section class="progress" id="progress">
             <div class="statement">
                 <h2>Where we <br>stand today</h2>
-                <p>RQT Capital is at an early stage. Here is what is done, what comes next, and the trading figures we share.</p>
+                <p>RQT Capital is at an early stage. Here is what is done, what comes next, and the figures we share.</p>
             </div>
             <ol class="steps">
                 <li>
@@ -112,7 +113,7 @@
                 <li>
                     <p class="state">Done</p>
                     <h3>First track record</h3>
-                    <p>32 trading days on a $150k account funded by a prop firm.</p>
+                    <p>32 trading days on a $150k account funded by a prop firm, with discretionary trades.</p>
                 </li>
                 <li class="now">
                     <p class="state">In progress</p>
@@ -122,15 +123,45 @@
                 <li class="next">
                     <p class="state">Next</p>
                     <h3>Full automation</h3>
-                    <p>Our own algorithm takes over from discretionary trading.</p>
+                    <p>60 sessions on a demo account, then our own algorithm takes over from discretionary trading.</p>
                 </li>
             </ol>
             <div class="figures">
-                <h3>First 32 trading days</h3>
-                <dl>
+                <h3>Discretionary trading, first 32 days</h3>
+                <dl class="tiles">
                     <div><dt>Trades</dt><dd>300+</dd></div>
                     <div><dt>Win rate</dt><dd>86%</dd></div>
                     <div><dt>Profit factor</dt><dd>1.23</dd></div>
+                </dl>
+            </div>
+            <div class="figures">
+                <h3>US100 strategy, backtest only</h3>
+                <div class="results">
+                    <table>
+                        <thead>
+                            <tr><th scope="col">Period</th><th scope="col">Return per year</th><th scope="col">Sharpe ratio</th><th scope="col">Worst drawdown</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><th scope="row">2005–2013</th><td>8.3%</td><td>0.72</td><td>−20.5%</td></tr>
+                            <tr><th scope="row">2014–2020</th><td>15.0%</td><td>1.18</td><td>−13.2%</td></tr>
+                            <tr><th scope="row">2021–2026</th><td>10.8%</td><td>0.95</td><td>−14.7%</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="notice">
+                        <p><strong>Simulated results</strong> on historical data, estimated costs included. No real capital committed. The US100 market was selected after the results had been examined.</p>
+                        <p>Past or simulated performance does not predict future performance.</p>
+                    </div>
+                </div>
+                <dl class="method">
+                    <div><dt>Method</dt><dd>Long and short. Rules written before the tests, positions closed every evening, a stop on every position.</dd></div>
+                    <div><dt>Settings</dt><dd>The table is an average of 12 settings, not the best one picked afterwards. All 30 settings tested were profitable in all three periods.</dd></div>
+                    <div><dt>Losing years</dt><dd>About one year in six.</dd></div>
+                </dl>
+            </div>
+            <div class="figures">
+                <h3>US100 strategy, demo results</h3>
+                <dl class="tiles soon">
+                    <div><dt>60 sessions on a demo account</dt><dd>To come</dd></div>
                 </dl>
             </div>
         </section>
@@ -150,6 +181,7 @@
                 <input type="email" id="email" name="email" autocomplete="email" required>
                 <label for="message">Message</label>
                 <textarea id="message" name="message" rows="4" required></textarea>
+                <p class="privacy">Your name, email and message are used only to answer you. They are sent through Web3Forms. More in our <a href="legal.html#privacy">privacy notice</a>.</p>
                 <button type="submit" class="button">Send message</button>
                 <p class="status" role="status"></p>
             </form>
@@ -158,10 +190,11 @@
 
     <footer>
         <canvas class="skyline" aria-hidden="true"></canvas>
-        <p>RQT Capital trades for its own account only. It does not manage money for third parties, provide investment services or seek investors. Nothing on this site is investment advice or an offer to buy or sell a financial instrument.</p>
+        <p>RQT Capital is a personal project, not yet a company. It does not manage money for third parties, provide investment services or seek investors. Nothing on this site is investment advice. Past or simulated performance does not predict future performance.</p>
         <div class="close">
             <span>© 2026 RQT Capital</span>
-            <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Map data © OpenStreetMap contributors</a>
+            <a href="legal.html">Legal notice</a>
+            <a href="legal.html#privacy">Privacy and cookies</a>
             <a href="#top">Back to top</a>
         </div>
     </footer>
@@ -173,7 +206,7 @@
 
     <script src="solids.js" defer></script>
     <script src="logo.js" defer></script>
-    <script src="louvre.js" defer></script>
+    <script src="paris.js" defer></script>
     <script src="scene.js" defer></script>
     <script src="script.js" defer></script>
 </body>
