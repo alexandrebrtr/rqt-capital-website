@@ -1,32 +1,9 @@
-/* The two scenes: the letters R Q T in pearls, held above the water in front of New York.
-   city.js draws the skyline, then one full-screen shader adds the pearls and the broken reflection. */
+/* The two scenes: the letters RQT (logo.js) above the water, in front of the Louvre (louvre.js).
+   This file adds the broken reflection, the glow of the lights and the colours. */
 (() => {
-    // Each letter is a string of pearls, one unit apart
-    const line = (from, to, count) => Array.from({ length: count }, (_, i) => {
-        const f = count > 1 ? i / (count - 1) : 0;
-        return [from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f];
-    });
-    const arc = (cx, cy, r, from, to, count) => Array.from({ length: count }, (_, i) => {
-        const a = (from + (to - from) * i / (count - 1)) * Math.PI / 180;
-        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-    });
-    const R = [...line([0, 2], [0, -2], 5), [1, 2], ...arc(1.9, 1, 1, 85, -85, 4), [1, 0], [2.42, -0.98], [2.94, -1.92]];
-    const Q = [...arc(0, 0, 2, 15, 345, 12), [0.68, -0.68], [2.16, -2.16]];
-    const T = [...line([-2, 2], [2, 2], 5), ...line([0, 1], [0, -2], 4)];
-    const pearls = [[R, -7.15], [Q, -0.45], [T, 5.15]]
-        .flatMap(([letter, shift]) => letter.map(([x, y]) => ({ x: x + shift, y })));
-
     // Fixed random numbers, so that every visit looks the same
     let s = 11;
     const random = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (const p of pearls) {
-        const a = random() * Math.PI * 2;
-        Object.assign(p, {
-            phase: random() * 6.28,
-            far: [Math.cos(a) * (5 + random() * 9), 2 + Math.sin(a) * 5 + random() * 5, (random() - 0.3) * 9],
-            wait: (p.x + 7) * 0.045 + random() * 0.35
-        });
-    }
 
     const VERTEX = 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }';
     const FRAGMENT = `
@@ -34,10 +11,8 @@ precision highp float;
 uniform vec2 uSize;        // canvas in pixels
 uniform float uHorizon;    // height of the waterline, from the bottom, 0 to 1
 uniform float uTime;
-uniform vec2 uView;        // width and height of the picture of the city, in screen heights
+uniform vec2 uView;        // width and height of the picture of the Louvre, in screen heights
 uniform sampler2D uMap, uNoise;
-uniform vec4 uBox;         // where the pearls are: left, bottom, right, top
-uniform vec4 uPearl[${pearls.length}]; // x, y from the waterline, radius, turn of the light
 
 vec3 tone(float l) {
     vec3 c = mix(vec3(.028, .036, .036), vec3(.255, .298, .290), smoothstep(0., .42, l));
@@ -46,33 +21,6 @@ vec3 tone(float l) {
 }
 vec2 land(vec2 p, float blur) {                                       // brightness, lights
     return texture2D(uMap, vec2(p.x / uView.x + .5, p.y / uView.y), blur).rg;
-}
-float pearl(vec3 n, float turn) {
-    float c = cos(turn), s = sin(turn);
-    vec3 m = vec3(mat2(c, -s, s, c) * n.xy, n.z);
-    float key = clamp(dot(m, vec3(-.36, .76, .54)) * .5 + .5, 0., 1.);
-    float l = .07 + .80 * key * key * (.35 + .65 * key);              // soft light from above
-    vec3 r = vec3(2. * n.z * n.xy, 2. * n.z * n.z - 1.);              // what a polished ball sees
-    float up = smoothstep(-.34, .30, r.y);
-    vec2 seen = texture2D(uMap, vec2(.5 + r.x * .42, abs(r.y) * .7 + .05), 2.).rg;
-    l = mix(l, mix(.07, seen.x * 1.15 + seen.y, up), .30);
-    l += .30 * smoothstep(.70, 1., key);                              // sheen
-    l += (.10 + .35 * smoothstep(.2, 1., -n.y)) * pow(1. - n.z, 2.5); // edge, lit by the water below
-    return clamp(l, .02, 1.);
-}
-vec2 scene(vec2 p, vec2 l, float soft, float drop) {                  // the pearls over a landscape l
-    vec2 q = p - vec2(0., drop);
-    if (q.x < uBox.x || q.y < uBox.y || q.x > uBox.z || q.y > uBox.w) return l;
-    for (int i = 0; i < ${pearls.length}; i++) {
-        vec4 b = uPearl[i];
-        vec2 d = (q - b.xy) / b.z;
-        float r = dot(d, d);
-        if (r < 1.) {
-            r = sqrt(r);
-            l = mix(l, vec2(pearl(vec3(d, sqrt(1. - r * r)), b.w), 0.), 1. - smoothstep(1. - soft / b.z, 1., r));
-        }
-    }
-    return l;
 }
 float dust(vec2 p, float cells) {
     vec2 g = p * cells, id = floor(g);
@@ -90,7 +38,6 @@ void main() {
     if (p.y > 0.) {
         l = land(p, 0.);
         l.y += land(p, 3.).y * .45 + land(p, 5.).y * .7;              // glow around the lights
-        l = scene(p, l, 1.6 * px, 0.);
     } else {
         float d = -p.y;
         float z = .055 / (d + .010);                                  // distance of this patch of water
@@ -105,8 +52,7 @@ void main() {
         l = land(m, 0.);
         float trail = 0.;                                             // each light draws a long broken line
         for (int i = 0; i < 4; i++) trail += land(vec2(m.x, m.y * (.5 + .46 * float(i))), 1.8).y;
-        l.y = l.y * .4 + trail * 2.2;
-        l = scene(m, l, 3. * px, -.030);
+        l.y = l.y * .4 + .85 * (1. - exp(-trail * 1.9));
         float keep = mix(.80, .46, smoothstep(0., .40, d));
         l.x = l.x * keep + (n.y * .10 + n3.x * .05) * smoothstep(.0, .05, d) * exp(-d * 5.);
         l.y *= keep;
@@ -128,7 +74,7 @@ void main() {
         const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
         if (!gl) return null;
 
-        let ready = false, scale = 1, program, triangle, city, u;
+        let ready = false, scale = 1, program, triangle, logo, louvre, u;
 
         const setup = () => {
             gl.activeTexture(gl.TEXTURE1);
@@ -144,7 +90,8 @@ void main() {
                 gl.attachShader(program, shader);
             }
             gl.linkProgram(program);
-            city = City(gl, place);
+            logo = Logo(gl);
+            louvre = Louvre(gl, place, logo);
             if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('The scene did not compile');
             gl.useProgram(program);
             triangle = gl.createVertexArray();
@@ -154,7 +101,7 @@ void main() {
             const corner = gl.getAttribLocation(program, 'a');
             gl.enableVertexAttribArray(corner);
             gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-            const names = ['uSize', 'uHorizon', 'uTime', 'uView', 'uPearl', 'uBox', 'uMap', 'uNoise'];
+            const names = ['uSize', 'uHorizon', 'uTime', 'uView', 'uMap', 'uNoise'];
             u = Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]));
             gl.uniform1i(u.uMap, 0);
             gl.uniform1i(u.uNoise, 1);
@@ -178,7 +125,6 @@ void main() {
         canvas.addEventListener('webglcontextrestored', begin);
 
         let w = 0, h = 0, unit = 0, middle = 0, centre = 0, horizon = 0.38, space = {};
-        const data = new Float32Array(pearls.length * 4);
 
         // room: the free part of the canvas for the letters, in CSS pixels
         const resize = (to, room = space) => {
@@ -190,16 +136,19 @@ void main() {
             canvas.height = Math.round(h * scale);
             const wide = w / h;
             const narrow = wide < 0.9;
-            horizon = narrow ? 0.44 : 0.38;
-            // All lengths are in screen heights, up from the waterline. The word is 16.6 steps wide and 6.2 high
             const { left = 0, top = 0, bottom = h } = room;
-            const roof = 1 - horizon - top / h, floor = 1 - horizon - bottom / h;
-            unit = Math.min(0.054, (narrow ? 0.054 : 0.031) * wide, (w - left) / h / 16.6, (roof - floor) / 6.2);
+            // On a phone the text stands in the water, below the pyramid
+            horizon = narrow ? Math.min(0.54, Math.max(0.44, 1 - bottom / h)) : 0.38;
+            // All lengths are in screen heights, up from the waterline. The letters are 100 units high
+            const zoom = h < 540 && !narrow ? 0.55 : 1;     // a wider view on a very low screen
+            const over = Louvre.clear(place, wide, narrow, zoom);
+            const roof = 1 - horizon - top / h, floor = Math.max(1 - horizon - bottom / h, over);
+            unit = Math.min(0.0021, (narrow ? 0.74 : 0.30) * wide / Logo.width, (w - left) / h * 0.86 / Logo.width, (roof - floor) / 124);
             middle = left / 2 / h;
-            centre = Math.min(roof - unit * 3.1, Math.max(floor + unit * 3.1, (1 - horizon) * (narrow ? 0.52 : 0.43)));
+            centre = Math.min(roof - unit * 62, Math.max(floor + unit * 62, place === 'axis' ? (roof + floor) / 2 : (1 - horizon) * 0.67));
             if (!ready) return;
             const view = [wide * 1.06, 1 - horizon];
-            city.resize(Math.round(canvas.height * view[0]), Math.round(canvas.height * view[1]), ...view, wide, narrow);
+            louvre.resize(Math.round(canvas.height * view[0]), Math.round(canvas.height * view[1]), ...view, wide, narrow, zoom);
             gl.useProgram(program);
             gl.uniform2f(u.uSize, canvas.width, canvas.height);
             gl.uniform2f(u.uView, ...view);
@@ -210,36 +159,17 @@ void main() {
         // pan: how far the page has moved sideways, in screens
         const draw = (time, look, leave, pan) => {
             if (!ready || !canvas.width) return;
-            const yaw = look[0] * 0.34 + (still ? 0.2 : 0.2 * Math.sin(time * 0.31));
-            const pitch = look[1] * 0.16;
-            const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-            const sorted = pearls.map(p => {
-                const t = still ? 1 : Math.min(1, Math.max(0, (time - 0.25 - p.wait) / 1.9));
-                const away = (1 - t) ** 4 + leave * leave * 1.25;
-                const x = p.x + p.far[0] * away;
-                const y = p.y + p.far[1] * away + (still ? 0 : 0.07 * Math.sin(time * 0.8 + p.phase));
-                const z0 = p.far[2] * away;
-                const x1 = x * cy + z0 * sy, z1 = z0 * cy - x * sy;
-                const y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
-                const size = 15 / Math.max(3, 15 - z2);
-                return [x1 * size, y1 * size, 0.445 * size * Math.min(1, t * 3), z2, p.phase];
-            }).sort((p, q) => p[3] - q[3]);
-            const box = [9, 9, -9, -9];
-            sorted.forEach((p, i) => {
-                const x = middle + p[0] * unit, y = centre + p[1] * unit, r = Math.max(1e-4, p[2] * unit);
-                data.set([x, y, r, Math.sin(p[4]) * 0.35 + yaw * 0.5], i * 4);
-                box[0] = Math.min(box[0], x - r);
-                box[1] = Math.min(box[1], y - r);
-                box[2] = Math.max(box[2], x + r);
-                box[3] = Math.max(box[3], y + r);
-            });
             const now = still ? 40 : time;
-            city.draw(now, look[0], pan, Math.max(leave, (1 - Math.min(1, now / 5)) ** 3));
+            logo.set({
+                time: now, leave,
+                word: [middle, centre + (still ? 0 : unit * 1.6 * Math.sin(now * 0.7)), unit],
+                turn: [look[0] * 0.30 + (still ? -0.24 : 0.24 * Math.sin(now * 0.29 - 1.3)), look[1] * -0.14 + 0.05],
+                come: [0, 1, 2].map(i => Math.min(1, Math.max(0, (now - 0.35 - i * 0.22) / 1.7)))
+            });
+            louvre.draw(now, look[0], pan, Math.max(leave, (1 - Math.min(1, now / 5)) ** 3));
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.useProgram(program);
             gl.bindVertexArray(triangle);
-            gl.uniform4fv(u.uPearl, data);
-            gl.uniform4f(u.uBox, ...box);
             gl.uniform1f(u.uTime, now);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
         };

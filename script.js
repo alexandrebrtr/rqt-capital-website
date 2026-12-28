@@ -14,10 +14,10 @@
     const journey = $('.journey'), stage = $('.stage'), track = $('.track'), opening = $('.opening');
     const panels = $$('.panel'), ruler = $('.ruler'), more = $('.more'), ring = $('.ring'), footer = $('footer');
 
-    /* ---------- the two scenes in front of New York ---------- */
+    /* ---------- the two scenes in front of the Louvre ---------- */
 
     const scene = (element, place) => {
-        let skyline = null, quality = 1, before = 0, sum = 0, count = 0, settled = false;
+        let skyline = null, room, quality = 1, before = 0, sum = 0, count = 0, settled = false;
         // a still picture takes over when the scene cannot be drawn
         const onfail = () => {
             view.off = true;
@@ -38,7 +38,8 @@
                 view.resize();
             },
             draw: (...args) => skyline?.draw(...args),
-            resize(room) {
+            resize(space = room) {
+                room = space;
                 skyline?.resize(Math.min(1.5, devicePixelRatio || 1) * quality, room);
                 onready();
             },
@@ -64,8 +65,8 @@
         };
         return view;
     };
-    const first = scene($('.stage .skyline'), 'harbour');
-    const second = scene($('footer .skyline'), 'bridge');
+    const first = scene($('.stage .skyline'), 'court');
+    const second = scene($('footer .skyline'), 'axis');
     first.start();
     // The second scene waits until the first has settled, or until it comes near
     setTimeout(second.start, 7000);
@@ -128,9 +129,9 @@
         // The letters stand above the title, or beside it on a phone held sideways
         const title = $('h1');
         first.resize(low.matches
-            ? { left: title.offsetLeft + title.offsetWidth, top: 70 }
-            : { top: 80, bottom: title.offsetTop - 16 });
-        second.resize();
+            ? { left: title.offsetLeft + title.offsetWidth, top: 76 }
+            : { top: width > 600 ? 88 : 74, bottom: title.offsetTop - 16 });
+        second.resize({ top: low.matches ? 66 : 76, bottom: $('footer p').offsetTop - 16 });
         current();
     };
 
