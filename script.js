@@ -12,9 +12,12 @@
     const coarse = matchMedia('(pointer: coarse)').matches;
     const low = matchMedia('(max-height: 540px) and (orientation: landscape)');
     const journey = $('.journey'), stage = $('.stage'), track = $('.track'), opening = $('.opening');
-    const panels = $$('.panel'), ruler = $('.ruler'), more = $('.more'), ring = $('.ring'), footer = $('footer');
+    const panels = $$('.panel'), route = $$('.route li'), pulse = $('.pulse'), ruler = $('.ruler'), more = $('.more'), ring = $('.ring'), footer = $('footer');
 
-    /* ---------- the two scenes in front of Paris ---------- */
+    /* ---------- the two scenes of the trading floor ---------- */
+
+    // Its screens show the code of the page
+    const files = $$('.code code').map(code => ({ name: code.dataset.name, text: code.textContent }));
 
     const scene = (element, place) => {
         let skyline = null, room, quality = 1, before = 0, sum = 0, count = 0, settled = false, born = null;
@@ -30,18 +33,19 @@
         const view = {
             element,
             off: false,
-            // seconds since the scene is there: its photograph may arrive after the page
+            // seconds since the scene is ready: its fonts may arrive after the page
             age: time => (skyline?.ready ? time - (born ??= time) : 0),
             start() {
                 if (skyline || view.off) return;
-                skyline = Skyline(element, { place, still, onready, onfail });
+                skyline = Scene(element, { place, files, still, onready, onfail });
                 if (!skyline) onfail();
                 view.resize();
             },
             draw: (...args) => skyline?.draw(...args),
             resize(space = room) {
                 room = space;
-                skyline?.resize(Math.min(1.5, devicePixelRatio || 1) * quality, room);
+                // six million pixels at most, for very large screens
+                skyline?.resize(Math.min(1.5, devicePixelRatio || 1, Math.sqrt(6e6 / (innerWidth * innerHeight))) * quality, room);
                 onready();
             },
             // Too slow? Draw with fewer pixels, as long as it really makes a difference
@@ -66,11 +70,13 @@
         };
         return view;
     };
-    const first = scene($('.stage .skyline'), 'quays');
-    const second = scene($('footer .skyline'), 'street');
+    const first = scene($('.stage .skyline'), 'floor');
+    const second = scene($('footer .skyline'), 'aisle');
     first.start();
     // The second scene waits until the first has settled, or until it comes near
     setTimeout(second.start, 7000);
+    // Still pictures too show the right time on their clocks
+    if (still) setInterval(() => { first.resize(); second.resize(); }, 60000);
     new IntersectionObserver(entries => entries[0].isIntersecting && second.start(), { rootMargin: '100% 0px' }).observe(footer);
 
     /* ---------- the four solids ---------- */
@@ -108,6 +114,14 @@
         width = stage.clientWidth;
         height = stage.clientHeight;
         const dpr = Math.min(2, devicePixelRatio || 1);
+        // The solids give way when the text needs the room above the path
+        for (const s of solids) s.canvas.style.width = '';
+        const over = still || low.matches ? 0 : 20 + Math.max(...panels.map(panel => {
+            const text = $('p', panel);
+            return text.offsetTop + text.offsetHeight - $('.route', panel).offsetTop;
+        }));
+        const least = solids[0].canvas.clientWidth - over;
+        if (over > 0) for (const s of solids) s.canvas.style.width = `${least > 64 ? least : 0}px`;
         for (const s of solids) {
             s.box = s.canvas.clientWidth;
             s.canvas.width = s.canvas.height = Math.round(s.box * dpr);
@@ -119,6 +133,7 @@
                 s.centre = s.panel.offsetLeft + s.panel.offsetWidth / 2;
                 s.half = s.panel.offsetWidth / 2;
             }
+            route.places = route.map(step => step.offsetLeft + step.offsetWidth / 2 + step.closest('.route').offsetLeft + step.closest('.panel').offsetLeft);
             stops = [0, ...solids.map(s => s.centre - width / 2)];
             distance = stops[stops.length - 1];
             journey.style.height = `${height + distance}px`;
@@ -162,13 +177,20 @@
         more.style.opacity = 1 - smooth(0.05, 0.3, along);
         for (const s of solids) {
             const from = (s.centre - position - width / 2) / width;
-            if (Math.abs(from) < 0.5 + s.half / width) {
+            if (s.box && Math.abs(from) < 0.5 + s.half / width) {
                 drawSolid(s, from * 2.3 + look[0] * 0.22 + Math.sin(time * 0.45 + s.seed) * 0.05, look[1] * 0.12, time * 0.035);
             }
         }
         const shown = smooth(0.55, 0.95, along);
-        ruler.style.opacity = shown;
-        if (shown) drawRuler(clamp((position - stops[1]) / (distance - stops[1])));
+        ruler.style.opacity = pulse.style.opacity = shown;
+        if (!shown) return;
+        const progress = clamp((position - stops[1]) / (distance - stops[1]));
+        drawRuler(progress);
+        // A light follows the path: it passes the first step at the start, the last one at the end
+        const light = route.places[0] + position - stops[1] + progress * (route.places[2] - route.places[0]);
+        pulse.style.transform = `translate3d(${light - position}px, 0, 0)`;
+        pulse.style.setProperty('--tail', `${Math.min(width / 2, light - solids[0].centre + solids[0].half)}px`);
+        route.forEach((step, i) => step.classList.toggle('on', route.places[i] < light + 2));
     };
 
     const drawFooter = time => {
@@ -295,6 +317,42 @@
         stage.addEventListener('pointerdown', () => ring.classList.add('press'));
         addEventListener('pointerup', () => ring.classList.remove('press'));
     }
+
+    /* ---------- code: the three files share one window ---------- */
+
+    const pages = $$('.files figure'), tabs = document.createElement('div');
+    tabs.className = 'tabs';
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Files');
+    const open = chosen => pages.forEach((page, i) => {
+        page.classList.toggle('open', i === chosen);
+        tabs.children[i].setAttribute('aria-selected', i === chosen);
+        tabs.children[i].tabIndex = i === chosen ? 0 : -1;
+    });
+    pages.forEach((page, i) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.id = `file-${i}`;
+        const [name, ending] = $('b', page).textContent.split('.');
+        const extension = document.createElement('span');
+        extension.textContent = `.${ending}`;
+        tab.append(name, extension);
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-controls', page.id = `code-${i}`);
+        page.setAttribute('role', 'tabpanel');
+        page.setAttribute('aria-labelledby', tab.id);
+        tab.addEventListener('click', () => open(i));
+        tabs.append(tab);
+    });
+    tabs.addEventListener('keydown', event => {
+        const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (!by) return;
+        const next = (pages.findIndex(page => page.classList.contains('open')) + by + pages.length) % pages.length;
+        open(next);
+        tabs.children[next].focus();
+    });
+    $('.files').before(tabs);
+    open(0);
 
     /* ---------- contact form ---------- */
 

@@ -6,37 +6,35 @@ One-page showcase site for RQT Capital, in English. Plain HTML, CSS and JavaScri
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | All the text, the menu, the progress figures and the contact form |
+| `index.html` | All the text, the menu, the code samples, the progress figures and the contact form |
 | `legal.html` | Legal notice, privacy, cookies and credits, in English and in French |
 | `style.css` | Colours, sizes and layout (the palette is at the top) |
-| `script.js` | Sideways scroll, menu, pointer, contact form |
-| `scene.js` | The two scenes (Overview and Contact): water, reflections, light and colours |
-| `paris.js` | The two photographs of Paris behind the letters: framing, moving sky, lights |
+| `script.js` | Sideways scroll, menu, pointer, code tabs, contact form |
+| `scene.js` | The two scenes (first and last screens): reflections on the floor, glow and colours |
+| `floor.js` | The trading floor itself: desks, screens, code wall, clocks, and the two points of view |
 | `logo.js` | The RQT logo in 3D |
 | `solids.js` | The four solids of the "Approach" panels |
-| `img/`, `fonts/` | RQT logo (`logo.svg`), icon, share image, the two photographs (`quays.webp`, `street.webp`), still pictures of the two scenes (`overview.webp`, `contact.webp`), Host Grotesk font (open licence) |
+| `luck.js` | The experiment "Could it be luck?": random strategies, simulated in the browser |
+| `img/`, `fonts/` | RQT logo (`logo.svg`), icon, share image, still pictures of the two scenes (`overview.webp`, `contact.webp`) for browsers that cannot draw them, Host Grotesk and Fragment Mono fonts (open licence) |
 
 Every push to `main` updates the live site through GitHub Pages.
+
+## The code samples
+
+The three files shown in "Firm" are in `index.html`, inside `<div class="files">`. The screens and the wall of the trading floor read them from there: change the text once and the 3D room follows. They are short functions written for this site from published formulas. The real project stays private.
 
 ## Updating the Progress section
 
 Everything is in `index.html`, under `<section class="progress" id="progress">`.
 
 - **Steps:** each `<li>` is one step. No class means done, `class="now"` means in progress, `class="next"` means still to come. Change the word in `<p class="state">` to match.
-- **Figures:** each `<div>` in `<dl class="tiles">` is one figure. To add one, copy a line, for example `<div><dt>Name</dt><dd>Value</dd></div>`. The row makes room by itself.
-- **Backtest:** one `<tr>` per period. The notice beside the table (`<div class="notice">`) must stay next to the figures.
-- **Demo results:** replace `<dd>To come</dd>` with the figures once the 60 sessions are over, and remove the word `soon` from the class.
+- **Figures:** each `<div>` in `<dl class="tiles">` is one figure: a name, a value, and a small ruler. In the ruler, `--of` is the number of ticks and `--on` how many are lit. For a win rate of 86%, that is `--of: 100; --on: 86`. The profit factor has two rulers, the money won above the money lost: for 1.23, that is 64 ticks above 64 / 1.23 = 52.
+- **Backtest:** one `<tr>` per period. In each ruler of the table, the number after `calc(` is the figure itself. The notice beside the table (`<div class="notice">`) must stay next to the figures.
+- **Demo results:** during the demo, set `--on` to the number of sessions done and replace `To come` with, for example, `12 of 60`. Once the 60 sessions are over, put the results there.
 
 ## Legal notice
 
 Change `legal.html` (both languages, and the date at the top of each) when the company is created (name, legal form, share capital, registered office, registration number), or when the site starts using a new service: visitor statistics, embedded videos, another form provider.
-
-## Photographs
-
-Both are in the public domain and come from The Metropolitan Museum of Art, New York (Open Access, CC0), cropped and turned into night for this site:
-
-- Overview: Édouard Baldus, [*Panorama de la Cité*](https://www.metmuseum.org/art/collection/search/268839), 1860s
-- Contact: Charles Marville, [*Rue de Constantine*](https://www.metmuseum.org/art/collection/search/264863), 1866
 
 ## Preview
 

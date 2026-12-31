@@ -5,6 +5,12 @@
     font-display: swap;
 }
 
+@font-face {
+    font-family: "Fragment Mono";
+    src: url("fonts/fragment-mono.woff2") format("woff2");
+    font-display: swap;
+}
+
 :root {
     color-scheme: dark;
     --black: #060606;
@@ -19,6 +25,8 @@
     --panel: clamp(300px, 47.4vw, 860px);
     --gap: clamp(14px, 3.8vw, 68px);
     --tick: linear-gradient(var(--mint), var(--mint));
+    --unlit: rgb(228 246 243 / 0.28);
+    --mono: "Fragment Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
 * {
@@ -153,21 +161,21 @@ svg {
 html:not(.js) .skyline,
 .skyline.off {
     background:
-        url("img/logo.svg") 85% clamp(90px, 13svh, 150px) / clamp(200px, 29vw, 560px) auto no-repeat,
-        var(--night) url("img/overview.webp") 46% 50% / cover;
+        url("img/logo.svg") 64% clamp(100px, 17svh, 190px) / clamp(200px, 29vw, 560px) auto no-repeat,
+        var(--night) url("img/overview.webp") 64% 50% / cover;
 }
 
 html:not(.js) footer .skyline,
 footer .skyline.off {
     background:
-        url("img/logo.svg") 50% clamp(90px, 13svh, 150px) / clamp(200px, 29vw, 560px) auto no-repeat,
-        var(--night) url("img/contact.webp") 46% 50% / cover;
+        url("img/logo.svg") 50% clamp(100px, 25svh, 270px) / clamp(200px, 27vw, 520px) auto no-repeat,
+        var(--night) url("img/contact.webp") 50% 50% / cover;
 }
 
 @media (orientation: portrait) {
     html:not(.js) .stage .skyline,
     .stage .skyline.off {
-        background-position: 50% clamp(78px, 9.5svh, 130px), 46% 50%;
+        background-position: 50% clamp(90px, 17svh, 220px), 64% 50%;
     }
 }
 
@@ -200,7 +208,7 @@ html:not(.js) .panel canvas {
     overflow-y: clip;
 }
 
-/* Calmer water behind the text */
+/* The floor is darker behind the text */
 .opening::before {
     content: "";
     position: absolute;
@@ -308,7 +316,10 @@ h1 {
 /* Four open corners, two short ticks each */
 .panel::before,
 .tiles div::before,
-.notice::before {
+.notice::before,
+.walk::before,
+.luck figure::before,
+.code::before {
     content: "";
     position: absolute;
     inset: 0 -1px;
@@ -322,13 +333,13 @@ h1 {
 }
 
 .panel canvas {
-    width: clamp(190px, 36svh, 400px);
+    width: clamp(150px, 33svh, 400px);
     max-width: 100%;
     aspect-ratio: 1;
 }
 
 .panel h2 {
-    margin-top: clamp(26px, 5.4svh, 60px);
+    margin-top: clamp(20px, 4.8svh, 60px);
     font-size: clamp(25px, 2.35vw, 46px);
     line-height: 1.1;
 }
@@ -339,11 +350,56 @@ h1 {
     text-wrap: balance;
 }
 
+/* The path from a price to an order: one line through the four panels, and a light that follows it */
+.route {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-self: stretch;
+    position: relative;
+    margin-top: 44px;
+    list-style: none;
+    font-size: 15px;
+    line-height: 1.2;
+}
+
+.route::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--line);
+}
+
+.route li {
+    position: relative;
+    padding-top: 24px;
+}
+
+.route li::before,
+.pulse::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: calc(50% - 4.5px);
+    width: 9px;
+    height: 9px;
+    background: var(--mint);
+    transform: rotate(45deg);
+    transition: background-color 0.3s;
+}
+
+.pulse,
 .ruler {
     display: none;
 }
 
 /* Pinned version, switched on by script.js */
+.pinned {
+    --foot: calc(12svh + 26px);     /* from the path to the bottom of the screen */
+}
+
 .pinned .stage {
     position: sticky;
     top: 0;
@@ -382,7 +438,53 @@ h1 {
     flex: none;
     justify-content: flex-start;
     width: var(--panel);
-    padding-block: 21svh 0;
+    padding-block: 19.5svh 0;
+}
+
+.pinned .route {
+    position: absolute;
+    left: calc(var(--gap) / -2 - 1px);
+    right: calc(var(--gap) / -2 - 1px);
+    bottom: var(--foot);
+    margin: 0;
+    padding-inline: calc(var(--gap) / 2);
+}
+
+.pinned .route li:not(.on) {
+    color: #93a09d;
+}
+
+.pinned .route li:not(.on)::before {
+    background: #46524f;
+}
+
+.pinned .pulse {
+    position: absolute;
+    left: 0;
+    bottom: calc(var(--foot) + 36px);
+    display: block;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.pulse::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--tail, 0);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+}
+
+.pulse::after {
+    top: -5px;
+    left: -5px;
+    width: 11px;
+    height: 11px;
+    background: var(--accent);
+    box-shadow: 0 0 18px 4px rgb(251 254 211 / 0.45);
 }
 
 .pinned .panel::before {
@@ -410,18 +512,32 @@ h1 {
     left: 0;
 }
 
-/* Firm */
+/* Approach, Firm, Progress */
+.tests,
 .firm,
 .progress,
 .contact {
     padding: clamp(110px, 17vh, 190px) var(--gutter) 0;
 }
 
+.tests h2,
 .firm h2,
 .progress h2,
 .contact h2 {
     font-size: clamp(33px, 4.15vw, 84px);
     line-height: 1.1;
+}
+
+.question h3,
+.software h3,
+.figures h3 {
+    font-size: clamp(25px, 2.35vw, 46px);
+    font-weight: 430;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--white);
 }
 
 .statement {
@@ -438,35 +554,448 @@ h1 {
     text-wrap: pretty;
 }
 
-.firm dl {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin-top: clamp(56px, 9vh, 110px);
-    border-top: 1px solid var(--line);
-}
-
-.firm dl div {
-    padding: 26px 24px 58px;
-    border-bottom: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-}
-
-.firm dl div:nth-child(3n + 1) {
-    padding-left: 0;
-    border-left: 0;
-}
-
 dt {
     font-size: 15px;
 }
 
-dd,
-.steps h3 {
-    margin-top: 6px;
-    font-size: clamp(20px, 1.65vw, 30px);
-    line-height: 1.25;
-    letter-spacing: -0.025em;
+dd {
+    text-wrap: pretty;
+}
+
+/* The ruler of the site, used for every drawing. --of: how many ticks, --on: how many are lit */
+.ticks {
+    --lit: var(--mint);
+    --step: calc(100cqi / var(--of));
+    display: block;
+    width: calc(var(--of) * var(--step));
+    height: 24px;
+    background: linear-gradient(90deg, var(--lit) calc(var(--on) * var(--step)), var(--unlit) 0);
+    -webkit-mask: linear-gradient(90deg, #000 1px, transparent 0) 0 0 / var(--step) 100%;
+    mask: linear-gradient(90deg, #000 1px, transparent 0) 0 0 / var(--step) 100%;
+}
+
+/* Whole pixels keep the ticks even */
+@supports (width: round(down, 1px, 1px)) {
+    .ticks {
+        --step: round(down, 100cqi / var(--of), 0.5px);
+    }
+}
+
+/* Two questions put to every idea */
+.question {
+    display: grid;
+    grid-template-columns: 1fr 1.62fr;
+    gap: 36px clamp(32px, 6vw, 110px);
+    align-items: center;
+    margin-top: clamp(84px, 14vh, 160px);
+}
+
+.question p {
+    max-width: 30em;
+    margin-top: 20px;
+    text-wrap: pretty;
+}
+
+.key {
+    margin-top: 26px;
+    list-style: none;
+    font-size: 15px;
+}
+
+.key li {
+    --colour: var(--mint);
+    padding: 4px 0;
+}
+
+.key li::before {
+    content: "";
+    display: inline-block;
+    width: 28px;
+    height: 13px;
+    margin-right: 14px;
+    vertical-align: -2px;
+    background: repeating-linear-gradient(90deg, var(--colour) 0 1px, transparent 1px 5px);
+}
+
+.key .new {
+    --colour: var(--accent);
+}
+
+.key .later {
+    --colour: var(--unlit);
+}
+
+.walk,
+.luck figure,
+.code {
+    position: relative;
+    border: solid var(--line);
+    border-width: 0 1px;
+}
+
+.walk {
+    padding: clamp(34px, 3.4vw, 62px) clamp(18px, 2.8vw, 52px);
+    container-type: inline-size;
+}
+
+.walk i {
+    --of: 84;
+    --step: calc(100cqi / var(--of));
+    --from: calc(var(--past) * 6 * var(--step));
+    position: relative;
+    display: block;
+    width: calc(var(--of) * var(--step));
+    height: clamp(12px, 1.25vw, 24px);
+    margin-inline: auto;
+}
+
+@supports (width: round(down, 1px, 1px)) {
+    .walk i {
+        --step: round(down, 100cqi / var(--of), 0.5px);
+    }
+}
+
+.walk i + i {
+    margin-top: clamp(9px, 0.85vw, 16px);
+}
+
+.walk i::before,
+.walk i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--mint) var(--from), var(--unlit) 0);
+    -webkit-mask: linear-gradient(90deg, #000 1px, transparent 0) 0 0 / var(--step) 100%;
+    mask: linear-gradient(90deg, #000 1px, transparent 0) 0 0 / var(--step) 100%;
+}
+
+.walk i::after {
+    inset: -4px auto -4px var(--from);
+    width: calc(6 * var(--step));
+    background: var(--accent);
+    box-shadow: 0 0 0 9px var(--black);
+}
+
+/* The experiment on luck */
+.luck {
+    grid-template-columns: 1.62fr 1fr;
+}
+
+.luck figure {
+    order: -1;
+    padding: clamp(18px, 1.6vw, 30px) 0 0;
+}
+
+html:not(.js) .luck figure {
+    display: none;
+}
+
+.luck canvas {
+    display: block;
+    width: 100%;
+    height: clamp(270px, 25vw, 460px);
+}
+
+.luck figcaption {
+    position: absolute;
+    top: clamp(16px, 1.6vw, 30px);
+    left: clamp(18px, 1.7vw, 34px);
+    font-size: 15px;
+}
+
+.js .try:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 20px;
+    max-width: 30em;
+    margin-top: 30px;
+}
+
+.try output {
+    font-size: clamp(28px, 2.7vw, 52px);
+    line-height: 1;
+    letter-spacing: -0.035em;
     color: var(--white);
+}
+
+.try input {
+    grid-column: 1 / 3;
+    width: 100%;
+    height: 44px;
+    margin-top: 4px;
+    background: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* The ruler again, with a diamond to pull */
+.try input::-webkit-slider-runnable-track {
+    height: 22px;
+    background:
+        linear-gradient(var(--mint), var(--mint)) 0 0 / 1px 100% no-repeat,
+        repeating-linear-gradient(90deg, var(--unlit) 0 1px, transparent 1px 7px);
+}
+
+.try input::-moz-range-track {
+    height: 22px;
+    background: repeating-linear-gradient(90deg, var(--unlit) 0 1px, transparent 1px 7px);
+}
+
+.try input::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    background: var(--accent);
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 0 0 5px var(--black);
+    transform: rotate(45deg);
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.try input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 0 0 5px var(--black);
+    transform: rotate(45deg);
+}
+
+button.plain {
+    justify-self: start;
+    font: inherit;
+    color: var(--white);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
+}
+
+button.plain:hover {
+    color: var(--accent);
+}
+
+.average b {
+    font-weight: 400;
+    color: var(--white);
+}
+
+/* How the figures are worked out */
+.measures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: clamp(84px, 14vh, 160px);
+    border: solid var(--line);
+    border-width: 1px 0;
+}
+
+.measures div {
+    padding: 28px clamp(20px, 2.2vw, 42px) 40px;
+}
+
+.measures div + div {
+    border-left: 1px solid var(--line);
+}
+
+.measures div:first-child {
+    padding-left: 0;
+}
+
+.measures dd + dd {
+    max-width: 22em;
+}
+
+.formula {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 4.6em;
+    margin: 6px 0;
+    font-size: clamp(19px, 1.65vw, 32px);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: var(--white);
+}
+
+.formula > span {
+    display: grid;
+    text-align: center;
+}
+
+.formula > span > span:first-child:not(:last-child) {
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--mint);
+}
+
+.formula > span > span:last-child {
+    padding-top: 7px;
+}
+
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Firm */
+.about {
+    max-width: 25em;
+    margin-top: clamp(84px, 14vh, 160px);
+    font-size: clamp(24px, 3.1vw, 64px);
+    line-height: 1.24;
+    letter-spacing: -0.035em;
+    text-wrap: pretty;
+    color: var(--white);
+}
+
+.about a {
+    text-decoration-color: var(--unlit);
+    text-underline-offset: 0.16em;
+}
+
+.about a:hover {
+    text-decoration-color: currentColor;
+}
+
+.software {
+    display: grid;
+    grid-template-columns: 1fr 1.62fr;
+    gap: 40px clamp(32px, 6vw, 110px);
+    align-items: center;
+    margin-top: clamp(84px, 14vh, 160px);
+}
+
+.software p {
+    max-width: 27em;
+    margin-top: 20px;
+    text-wrap: pretty;
+}
+
+.software dl {
+    display: flex;
+    gap: clamp(28px, 3vw, 60px);
+    margin-top: 34px;
+}
+
+.software dd {
+    margin-top: 4px;
+    font-size: clamp(33px, 3.4vw, 68px);
+    font-weight: 380;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--white);
+}
+
+.code {
+    background: #0a0f0f;
+}
+
+.code figure + figure {
+    border-top: 1px solid var(--line);
+}
+
+.code figcaption {
+    padding: 20px clamp(16px, 2.2vw, 42px) 0;
+    font-size: 15px;
+}
+
+.code b {
+    font-weight: 400;
+    color: var(--white);
+}
+
+.code pre {
+    overflow-x: auto;
+    padding: 20px clamp(16px, 2.2vw, 42px) 30px;
+}
+
+.code code {
+    font: clamp(12px, 1.06vw, 20px) / 1.55 var(--mono);
+    letter-spacing: 0;
+    color: #cfdad7;
+}
+
+.code .k {
+    color: #8fb9b3;
+}
+
+.code .f {
+    color: var(--white);
+}
+
+.code .n {
+    color: var(--accent);
+}
+
+.code .q {
+    color: #8a9794;
+}
+
+/* With JavaScript the three files share one window */
+.tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+}
+
+.tabs button {
+    flex: 1 0 auto;
+    min-height: 54px;
+    padding: 0 clamp(12px, 1.2vw, 24px);
+    font: clamp(12px, 0.95vw, 17px) / 1 var(--mono);
+    color: var(--text);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.25s, background-color 0.25s;
+}
+
+.tabs button + button {
+    border-left: 1px solid var(--line);
+}
+
+.tabs button:hover {
+    color: var(--white);
+}
+
+.tabs button:focus-visible {
+    outline-offset: -4px;
+}
+
+.tabs button[aria-selected="true"] {
+    color: var(--ink);
+    background: var(--accent);
+}
+
+.tabs + .files {
+    display: grid;
+}
+
+.tabs + .files > figure {
+    grid-area: 1 / 1;
+    min-width: 0;
+    border: 0;
+    visibility: hidden;
+}
+
+.tabs + .files > .open {
+    visibility: visible;
+}
+
+.tabs + .files b {
+    display: none;
 }
 
 /* Progress: a line with one marker per step, bright as far as we have come */
@@ -479,17 +1008,17 @@ dd,
 
 .steps li {
     position: relative;
-    padding: 52px clamp(20px, 2.6vw, 48px) 0 0;
+    padding: 56px clamp(20px, 2.6vw, 48px) 0 0;
 }
 
 .steps li::before {
     content: "";
     position: absolute;
-    top: 9px;
+    top: 0;
     left: 32px;
     right: 14px;
-    height: 1px;
-    background: var(--mint);
+    height: 19px;
+    background: repeating-linear-gradient(90deg, var(--mint) 0 1px, transparent 1px 7px);
 }
 
 .steps li::after {
@@ -505,12 +1034,7 @@ dd,
 
 .steps .now::before,
 .steps .next::before {
-    opacity: 0.32;
-}
-
-.steps .next::before {
-    -webkit-mask-image: linear-gradient(90deg, #000, transparent);
-    mask-image: linear-gradient(90deg, #000, transparent);
+    background: repeating-linear-gradient(90deg, var(--unlit) 0 1px, transparent 1px 7px);
 }
 
 .steps .now::after {
@@ -524,7 +1048,12 @@ dd,
 }
 
 .steps h3 {
+    margin-top: 6px;
+    font-size: clamp(22px, 1.9vw, 36px);
     font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--white);
 }
 
 .steps p {
@@ -545,15 +1074,6 @@ dd,
     margin-top: clamp(84px, 14vh, 160px);
 }
 
-.figures h3 {
-    font-size: clamp(25px, 2.35vw, 46px);
-    font-weight: 430;
-    line-height: 1.1;
-    letter-spacing: -0.045em;
-    text-transform: uppercase;
-    color: var(--white);
-}
-
 .tiles {
     display: grid;
     grid-auto-flow: column;
@@ -564,26 +1084,48 @@ dd,
 
 .tiles div {
     position: relative;
-    padding: clamp(24px, 2.4vw, 44px) clamp(22px, 2.4vw, 44px) clamp(28px, 3vw, 54px);
+    padding: clamp(24px, 2.4vw, 44px) clamp(22px, 2.4vw, 44px) clamp(24px, 2.2vw, 40px);
     border: solid var(--line);
     border-width: 0 1px;
     container-type: inline-size;
 }
 
-.tiles dd {
+.tiles dt + dd {
     margin-top: clamp(14px, 1.6vw, 30px);
     font-size: 62px;
     font-size: min(35cqi, 160px);
     font-weight: 380;
     line-height: 1;
     letter-spacing: -0.04em;
+    color: var(--white);
+}
+
+.drawn {
+    margin-top: clamp(22px, 2.2vw, 40px);
+    font-size: 15px;
+}
+
+.drawn .ticks {
+    margin-bottom: 12px;
+}
+
+/* Won above, lost below: the two together are as high as one ruler */
+.drawn .ticks:has(+ .lost) {
+    height: 11px;
+    margin-bottom: 2px;
+}
+
+.drawn .lost {
+    width: calc(var(--on) * var(--step));
+    height: 11px;
+    opacity: 0.5;
 }
 
 /* The backtest: its notice always stands beside the figures */
 .results {
     display: grid;
-    grid-template-columns: 1.9fr 1fr;
-    gap: clamp(30px, 4.5vh, 52px) clamp(32px, 5vw, 96px);
+    grid-template-columns: 2.3fr 1fr;
+    gap: clamp(30px, 4.5vh, 52px) clamp(32px, 4.6vw, 90px);
     align-items: end;
     margin-top: clamp(30px, 4.5vh, 52px);
 }
@@ -599,7 +1141,8 @@ table th {
 }
 
 thead th {
-    padding: 0 12px 16px 0;
+    padding: 0 0 16px;
+    white-space: nowrap;
     font-size: 15px;
     line-height: 1.3;
     vertical-align: bottom;
@@ -607,7 +1150,7 @@ thead th {
 
 tbody th,
 tbody td {
-    padding: clamp(16px, 1.5vw, 28px) 12px clamp(16px, 1.5vw, 28px) 0;
+    padding: clamp(16px, 1.5vw, 28px) 0;
     line-height: 1.1;
     white-space: nowrap;
     border: solid var(--line);
@@ -615,14 +1158,66 @@ tbody td {
 }
 
 tbody th {
-    font-size: clamp(17px, 1.4vw, 25px);
+    padding-right: 18px;
+    font-size: clamp(17px, 1.3vw, 23px);
 }
 
 tbody td {
-    font-size: clamp(24px, 2.7vw, 52px);
+    font-size: clamp(22px, 2.1vw, 40px);
     font-weight: 380;
     letter-spacing: -0.035em;
     color: var(--white);
+}
+
+/* The worst fall grows to the left of a line, the return to its right, on the same scale: one tick is half a point */
+table .fall {
+    padding-right: 16px;
+    text-align: right;
+}
+
+table .rise {
+    padding-left: 16px;
+    border-left: 1px solid var(--mint);
+}
+
+thead .fall,
+thead .rise {
+    border-left: 0;
+}
+
+table td > span {
+    --of: 42;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+}
+
+table .rise > span {
+    flex-direction: row-reverse;
+}
+
+table .ticks {
+    --wide: 0.29vw;
+    --step: var(--wide);
+    flex: none;
+    width: calc(var(--of) * var(--step));
+    height: 1em;
+}
+
+@supports (width: round(down, 1px, 1px)) {
+    table .ticks {
+        --step: round(down, var(--wide), 0.5px);
+    }
+}
+
+table .fall .ticks {
+    transform: scaleX(-1);
+}
+
+table td:last-child,
+table th:last-child:not([scope="row"]) {
+    padding-left: clamp(20px, 2.4vw, 46px);
 }
 
 .notice {
@@ -644,28 +1239,56 @@ tbody td {
     color: var(--accent);
 }
 
-.method {
+.notes {
     display: grid;
-    grid-template-columns: 1.15fr 1.45fr 0.7fr;
+    grid-template-columns: repeat(4, 1fr);
     gap: 32px clamp(20px, 2.6vw, 48px);
     margin-top: clamp(40px, 6vh, 72px);
 }
 
-.method dd {
-    font-size: clamp(16px, 1.1vw, 20px);
-    line-height: 1.5;
-    letter-spacing: -0.01em;
-    text-wrap: pretty;
-    color: var(--text);
+.notes div {
+    container-type: inline-size;
 }
 
-.method dt {
+.notes dt {
     color: var(--white);
 }
 
-.tiles.soon dd {
+.notes dd {
+    margin-top: 8px;
+    font-size: clamp(16px, 1.1vw, 20px);
+}
+
+.notes .ticks {
+    height: 16px;
+    margin-top: 16px;
+}
+
+.tiles.soon div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    gap: 0 clamp(28px, 5vw, 96px);
+}
+
+.tiles.soon dt {
+    grid-column: 1 / 3;
+}
+
+.tiles.soon dt + dd {
+    margin-top: 12px;
     font-size: clamp(33px, 4.15vw, 84px);
+    white-space: nowrap;
     color: var(--accent);
+}
+
+.soon .drawn {
+    container-type: inline-size;
+}
+
+.soon .ticks {
+    height: clamp(24px, 2.6vw, 50px);
+    margin-bottom: 6px;
 }
 
 /* Contact */
@@ -744,7 +1367,7 @@ form .button:disabled {
     font-size: 17px;
 }
 
-/* Footer: a street of Paris */
+/* Footer: the middle of the trading floor */
 footer {
     position: relative;
     display: grid;
@@ -900,16 +1523,43 @@ footer p {
     }
 
     .statement,
+    .question,
+    .software,
+    .results,
     .contact,
     footer {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     h1,
+    .tests h2,
     .firm h2,
     .progress h2,
     .contact h2 {
         font-size: 5.6vw;
+    }
+
+    /* The picture comes between the text and the control that changes it */
+    .luck {
+        row-gap: 0;
+    }
+
+    .luck > div {
+        display: contents;
+    }
+
+    .luck figure {
+        order: 1;
+        margin-top: 34px;
+    }
+
+    .luck .try,
+    .luck .average {
+        order: 2;
+    }
+
+    .js .luck .try {
+        max-width: none;
     }
 
     .panel h2 {
@@ -923,25 +1573,35 @@ footer p {
         height: 64%;
     }
 
-    .firm dl {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .firm dl div:nth-child(n) {
-        padding: 22px 20px 34px;
-        border-left: 1px solid var(--line);
-    }
-
-    .firm dl div:nth-child(2n + 1) {
-        padding-left: 0;
-        border-left: 0;
-    }
-
-    .steps,
-    .results {
+    .measures {
         grid-template-columns: 1fr;
     }
 
+    .measures div {
+        padding: 26px 0 34px;
+    }
+
+    .measures div + div {
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+
+    .measures dd + dd {
+        max-width: 30em;
+    }
+
+    .formula {
+        min-height: 0;
+        margin: 18px 0;
+    }
+
+    .about {
+        font-size: clamp(23px, 4vw, 36px);
+    }
+
+    .steps {
+        grid-template-columns: 1fr;
+    }
 
     .steps li {
         padding: 0 0 48px 46px;
@@ -952,21 +1612,78 @@ footer p {
     }
 
     .steps li::before {
-        top: 34px;
+        top: 32px;
         right: auto;
-        bottom: 8px;
-        left: 9px;
-        width: 1px;
+        bottom: 10px;
+        left: 0;
+        width: 19px;
         height: auto;
+        background: repeating-linear-gradient(var(--mint) 0 1px, transparent 1px 7px);
     }
 
+    .steps .now::before,
     .steps .next::before {
-        -webkit-mask-image: linear-gradient(#000, transparent);
-        mask-image: linear-gradient(#000, transparent);
+        background: repeating-linear-gradient(var(--unlit) 0 1px, transparent 1px 7px);
+    }
+
+    table .ticks {
+        --wide: 0.4vw;
+    }
+
+    .notes {
+        grid-template-columns: 1fr 1fr;
     }
 
     .close {
         justify-content: space-between;
+    }
+}
+
+@media (max-width: 760px) {
+    /* One tick is one point here, and it goes under its figure */
+    table td > span {
+        --of: 21;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 9px;
+    }
+
+    table .rise > span {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    table .ticks {
+        --wide: 1.02vw;
+        height: 13px;
+    }
+
+    table .fall {
+        padding-right: 2.2vw;
+    }
+
+    table .rise {
+        padding-left: 2.2vw;
+    }
+
+    table td:last-child,
+    table th:last-child:not([scope="row"]) {
+        padding-left: 1.5vw;
+        text-align: right;
+    }
+
+    thead th {
+        font-size: min(15px, 3.5vw);
+        white-space: normal;
+    }
+
+    tbody th {
+        padding-right: 1vw;
+        font-size: min(16px, 3.7vw);
+    }
+
+    tbody td {
+        font-size: min(24px, 5.4vw);
     }
 }
 
@@ -1008,6 +1725,7 @@ footer p {
     }
 
     h1,
+    .tests h2,
     .firm h2,
     .progress h2,
     .contact h2 {
@@ -1018,44 +1736,56 @@ footer p {
         display: none;
     }
 
-    .firm dl {
-        grid-template-columns: 1fr;
+    /* The code takes the whole width: its longest line fits on most phones */
+    .code {
+        margin-inline: calc(8px - var(--gutter));
+    }
+
+    .code pre,
+    .code figcaption {
+        padding-inline: 12px;
+    }
+
+    .code code {
+        font-size: max(10.5px, (100vw - 42px) / 30.7);
+    }
+
+    .tabs button {
+        flex: 1 1 auto;
+        padding: 0 6px;
+        font-size: min(12px, 3.2vw);
+    }
+
+    .tabs span {
+        display: none;
+    }
+
+    .luck canvas {
+        height: 340px;
     }
 
     .tiles {
         grid-auto-flow: row;
     }
 
-    .tiles dd {
+    .tiles dt + dd {
         font-size: 62px;
     }
 
-    thead th {
-        padding-right: 2.4vw;
-        font-size: min(15px, 3.8vw);
-    }
-
-    tbody th,
-    tbody td {
-        padding-right: 2.4vw;
-    }
-
-    tbody th {
-        font-size: min(17px, 4.1vw);
-    }
-
-    tbody td {
-        font-size: min(24px, 5.8vw);
-    }
-
-    .method {
+    .tiles.soon div {
         grid-template-columns: 1fr;
-        gap: 24px;
     }
 
-    .firm dl div:nth-child(n) {
-        padding: 18px 0 22px;
-        border-left: 0;
+    .tiles.soon dt {
+        grid-column: 1;
+    }
+
+    .soon .drawn {
+        margin-top: 22px;
+    }
+
+    .notes {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -1066,7 +1796,7 @@ footer p {
     }
 }
 
-/* A small phone: the text comes close to the houses, so the water darkens sooner */
+/* A small phone: the text comes close to the desks, so the floor darkens sooner */
 @media (max-width: 600px) and (max-height: 700px) {
     .opening::before {
         left: 0;
@@ -1079,6 +1809,21 @@ footer p {
     footer .skyline {
         -webkit-mask-image: linear-gradient(transparent, #000 11%, #000 48%, rgb(0 0 0 / 0.3) 53%);
         mask-image: linear-gradient(transparent, #000 11%, #000 48%, rgb(0 0 0 / 0.3) 53%);
+    }
+}
+
+/* A low screen: the panels start higher */
+@media (max-height: 700px) {
+    .pinned .panel {
+        padding-top: calc(13svh + 22px);
+    }
+
+    .panel h2 {
+        margin-top: 14px;
+    }
+
+    .panel p {
+        margin-top: 12px;
     }
 }
 
@@ -1117,18 +1862,35 @@ footer p {
         margin-top: 18px;
     }
 
+    .pinned {
+        --foot: calc(10svh + 18px);
+    }
+
+    .pinned .panel::before {
+        top: 78px;
+        bottom: 10svh;
+    }
+
+    .route {
+        text-align: center;
+    }
+
+    .pinned .ruler {
+        bottom: calc(5svh - 9px);
+    }
+
     .pinned .panel {
         display: grid;
         grid-template-columns: auto 1fr;
         align-content: center;
-        column-gap: 36px;
-        padding: 56px 40px 44px;
+        column-gap: 30px;
+        padding: 62px 30px calc(var(--foot) + 48px);
         text-align: left;
     }
 
     .panel canvas {
         grid-row: 1 / 3;
-        width: 48svh;
+        width: 34svh;
     }
 
     .panel h2 {
@@ -1138,7 +1900,9 @@ footer p {
 
     .panel p {
         align-self: start;
-        margin-top: 10px;
+        margin-top: 8px;
+        font-size: 15px;
+        line-height: 1.45;
         text-wrap: pretty;
     }
 }
@@ -1160,13 +1924,36 @@ footer p {
 
     @supports (animation-timeline: view()) {
         .statement,
-        .firm dl,
+        .question:not(.luck) > *,
+        .luck figure,
+        .luck > div > *,
+        .measures,
+        .about,
+        .software > *,
         .steps,
         .figures > *,
         .contact > * {
             animation: rise linear both;
             animation-timeline: view();
             animation-range: entry 0% cover 24%;
+        }
+
+        .tiles .ticks,
+        .notes .ticks {
+            animation: write linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 22%;
+        }
+
+        /* One test after the other, all of them there once the frame is on the screen */
+        .walk {
+            view-timeline: --walk;
+        }
+
+        .walk i {
+            animation: write linear both;
+            animation-timeline: --walk;
+            animation-range: entry calc((var(--past) - 4) * 6%) entry calc((var(--past) - 4) * 6% + 40%);
         }
     }
 }
@@ -1175,6 +1962,16 @@ footer p {
     from {
         opacity: 0;
         transform: translateY(70px);
+    }
+}
+
+@keyframes write {
+    from {
+        clip-path: inset(-10px 100% -10px 0);
+    }
+
+    to {
+        clip-path: inset(-10px 0);
     }
 }
 

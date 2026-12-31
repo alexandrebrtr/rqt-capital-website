@@ -5,18 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RQT Capital | Quantitative trading firm</title>
     <meta name="description" content="RQT Capital is a quantitative trading firm in the making, based in Paris. It researches, builds and tests its own systematic strategies for equity index markets.">
-    <meta name="theme-color" content="#1d2524">
+    <meta name="theme-color" content="#161f20">
     <link rel="canonical" href="https://alexandrebrtr.github.io/rqt-capital-website/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="RQT Capital">
     <meta property="og:description" content="A quantitative trading firm in the making. Systematic trading for our own account, from Paris.">
     <meta property="og:url" content="https://alexandrebrtr.github.io/rqt-capital-website/">
     <meta property="og:image" content="https://alexandrebrtr.github.io/rqt-capital-website/img/share.jpg">
-    <meta property="og:image:alt" content="The RQT logo in the night sky above the Pont Neuf and Notre-Dame, in Paris">
+    <meta property="og:image:alt" content="The RQT logo above a trading floor at night, with code and charts on its screens">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="img/icon.svg" type="image/svg+xml">
     <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="img/quays.webp" as="image" type="image/webp">
     <link rel="stylesheet" href="style.css">
     <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -61,27 +60,88 @@
                             <canvas data-solid="cylinder" aria-hidden="true"></canvas>
                             <h2>Market data</h2>
                             <p>Our pipeline collects, checks and stores market prices. Every test and every signal starts from the same clean data.</p>
+                            <ol class="route"><li>Collect</li><li>Check</li><li>Store</li></ol>
                         </article>
                         <article class="panel">
                             <canvas data-solid="octahedron" aria-hidden="true"></canvas>
                             <h2>Quantitative research</h2>
-                            <p>Each strategy is judged on data it has never seen, with <span class="whole">walk-forward</span> analysis, purged cross-validation and the Deflated Sharpe Ratio. Trading costs are counted from the first test.</p>
-                        </article>
-                        <article class="panel">
-                            <canvas data-solid="sphere" aria-hidden="true"></canvas>
-                            <h2>Automated execution</h2>
-                            <p>Our software is built to turn signals into orders and send them straight to the broker through its API, without manual input.</p>
+                            <p>Each strategy is judged on data it has never seen, with <span class="whole">walk-forward</span> analysis, purged cross-validation and the Deflated Sharpe Ratio.</p>
+                            <ol class="route"><li>Rule</li><li>Test</li><li>Signal</li></ol>
                         </article>
                         <article class="panel">
                             <canvas data-solid="cube" aria-hidden="true"></canvas>
                             <h2>Risk management</h2>
                             <p>Rules set the size of each position. Drawdown and market regime are tracked continuously, and the limits come before any signal.</p>
+                            <ol class="route"><li>Size</li><li>Limits</li><li>Stop</li></ol>
+                        </article>
+                        <article class="panel">
+                            <canvas data-solid="sphere" aria-hidden="true"></canvas>
+                            <h2>Automated execution</h2>
+                            <p>Our software is built to turn signals into orders and send them straight to the broker through its API, without manual input.</p>
+                            <ol class="route"><li>Order</li><li>Broker</li><li>Market</li></ol>
                         </article>
                     </div>
                 </div>
 
+                <i class="pulse" aria-hidden="true"></i>
                 <canvas class="ruler" aria-hidden="true"></canvas>
             </div>
+        </section>
+
+        <section class="tests" id="tests">
+            <div class="statement">
+                <h2>How we test <br>an idea</h2>
+                <p>A backtest is easy to make look good. So the rules are written before the first test, and trading costs are counted from the start. Then we ask two questions.</p>
+            </div>
+
+            <div class="question">
+                <div>
+                    <h3>Does it hold on years it has not seen?</h3>
+                    <p>A strategy learns from the past, then meets a new year. We move on by one year and start again. Only the new years count.</p>
+                    <ul class="key">
+                        <li>Years it learns from</li>
+                        <li class="new">New year, the only one that counts</li>
+                        <li class="later">Not seen yet</li>
+                    </ul>
+                </div>
+                <div class="walk" role="img" aria-label="Diagram: ten tests, one under the other. In each one the strategy learns from all the past years and is judged on the year that follows."><i style="--past: 4"></i><i style="--past: 5"></i><i style="--past: 6"></i><i style="--past: 7"></i><i style="--past: 8"></i><i style="--past: 9"></i><i style="--past: 10"></i><i style="--past: 11"></i><i style="--past: 12"></i><i style="--past: 13"></i></div>
+            </div>
+
+            <div class="question luck">
+                <div>
+                    <h3>Could it be luck?</h3>
+                    <p>Take strategies with no edge at all, and test them on five years of random returns. The more we try, the better the best one looks.</p>
+                    <div class="try" hidden>
+                        <label for="ideas">Strategies tried</label>
+                        <output for="ideas">100</output>
+                        <input type="range" id="ideas" min="0" max="60" value="40">
+                        <button type="button" class="plain">Draw again</button>
+                    </div>
+                    <p class="average">On average, the best of <b>100</b> useless strategies shows a Sharpe ratio of <b>1.12</b>. The Deflated Sharpe Ratio takes that share of luck out.</p>
+                </div>
+                <figure>
+                    <canvas aria-hidden="true"></canvas>
+                    <figcaption>Each dot is a useless strategy. <br>Random numbers, not our results.</figcaption>
+                </figure>
+            </div>
+
+            <dl class="measures">
+                <div>
+                    <dt>Sharpe ratio</dt>
+                    <dd class="formula"><span><span>mean daily return</span><span class="sr"> divided by </span><span>standard deviation</span></span> × √252</dd>
+                    <dd>The return over a year, compared with how much it moves along the way.</dd>
+                </div>
+                <div>
+                    <dt>Worst drawdown</dt>
+                    <dd class="formula"><span><span>lowest point after it</span><span class="sr"> divided by </span><span>highest point</span></span> − 1</dd>
+                    <dd>The largest fall from a peak. It says what the return costs in bad times.</dd>
+                </div>
+                <div>
+                    <dt>Profit factor</dt>
+                    <dd class="formula"><span><span>money won</span><span class="sr"> divided by </span><span>money lost</span></span></dd>
+                    <dd>Above 1, the winning trades pay for the losing ones.</dd>
+                </div>
+            </dl>
         </section>
 
         <section class="firm" id="firm">
@@ -89,14 +149,79 @@
                 <h2>No clients, <br>no outside investors</h2>
                 <p>RQT Capital trades for its own account only. We have nothing to sell, so a strategy has a single job: to hold up in live markets, after costs.</p>
             </div>
-            <dl>
-                <div><dt>Activity</dt><dd>Quantitative trading</dd></div>
-                <div><dt>Markets</dt><dd>US equity indices</dd></div>
-                <div><dt>Strategies</dt><dd>Systematic, researched in-house</dd></div>
-                <div><dt>Software</dt><dd>Our own, written in Python</dd></div>
-                <div><dt>Status</dt><dd>Personal research project, not yet incorporated</dd></div>
-                <div><dt>Founder</dt><dd><a href="https://www.linkedin.com/in/alexandre-berthier-dg" target="_blank" rel="noopener noreferrer">Alexandre Berthier de Grandry</a></dd></div>
-            </dl>
+            <p class="about"><span>RQT Capital is a personal research project, founded in Paris by <a href="https://www.linkedin.com/in/alexandre-berthier-dg" target="_blank" rel="noopener noreferrer">Alexandre Berthier de Grandry</a>. It is not a company yet. We study US equity indices, write our own rules, and build the software that will trade them.</span></p>
+            <div class="software">
+                <div>
+                    <h3>Our software <br>is our own</h3>
+                    <p>It is written in Python, from the first price to the last order. These three functions show how we work. They are short versions, and they run as they are.</p>
+                    <dl>
+                        <div><dt>Lines of Python</dt><dd>~7,500</dd></div>
+                        <div><dt>Automated tests</dt><dd>160</dd></div>
+                    </dl>
+                </div>
+                <div class="code">
+                    <div class="files">
+                        <figure>
+                            <figcaption><b>deflated_sharpe.py</b> Takes the share of luck out of a result. After Bailey and López de Prado, 2014.</figcaption>
+                            <pre><code data-name="deflated_sharpe.py"><span class="k">from</span> math <span class="k">import</span> e, sqrt
+<span class="k">from</span> statistics <span class="k">import</span> NormalDist
+
+normal = NormalDist()
+EULER = <span class="n">0.5772156649</span>
+
+
+<span class="k">def</span> <span class="f">best_by_luck</span>(ideas, spread):
+    <span class="q">"""The Sharpe ratio that the best of several
+    useless ideas reaches by luck alone."""</span>
+    a = normal.inv_cdf(<span class="n">1</span> - <span class="n">1</span> / ideas)
+    b = normal.inv_cdf(<span class="n">1</span> - <span class="n">1</span> / (ideas * e))
+    <span class="k">return</span> spread * ((<span class="n">1</span> - EULER) * a + EULER * b)
+
+
+<span class="k">def</span> <span class="f">deflated_sharpe</span>(sharpe, days, skew, kurtosis,
+                    ideas, spread):
+    <span class="q">"""How sure we are that it is not luck."""</span>
+    bar = <span class="f">best_by_luck</span>(ideas, spread)
+    noise = (<span class="n">1</span> - skew * sharpe
+             + (kurtosis - <span class="n">1</span>) / <span class="n">4</span> * sharpe ** <span class="n">2</span>)
+    score = (sharpe - bar) * sqrt(days - <span class="n">1</span>)
+    <span class="k">return</span> normal.cdf(score / sqrt(noise))</code></pre>
+                        </figure>
+                        <figure>
+                            <figcaption><b>walk_forward.py</b> Judges a strategy only on years it has never seen.</figcaption>
+                            <pre><code data-name="walk_forward.py"><span class="k">def</span> <span class="f">walk_forward</span>(years, first=<span class="n">5</span>):
+    <span class="q">"""Learn from the past, meet a new year."""</span>
+    <span class="k">for</span> n <span class="k">in</span> range(first, len(years)):
+        <span class="k">yield</span> years[:n], years[n]
+
+
+<span class="k">def</span> <span class="f">judge</span>(strategy, prices, first=<span class="n">5</span>):
+    <span class="q">"""Only the years it has never seen count."""</span>
+    years, results = sorted(prices), []
+    <span class="k">for</span> past, new <span class="k">in</span> <span class="f">walk_forward</span>(years, first):
+        strategy.learn([prices[y] <span class="k">for</span> y <span class="k">in</span> past])
+        results += [strategy.trade(prices[new])]
+    <span class="k">return</span> results</code></pre>
+                        </figure>
+                        <figure>
+                            <figcaption><b>position_size.py</b> Sets the size by risk, and cuts it after losses.</figcaption>
+                            <pre><code data-name="position_size.py"><span class="k">def</span> <span class="f">position_size</span>(capital, target, volatility,
+                  limit):
+    <span class="q">"""The wilder the market, the smaller it is."""</span>
+    leverage = min(target / volatility, limit)
+    <span class="k">return</span> capital * leverage
+
+
+<span class="k">def</span> <span class="f">after_losses</span>(size, drawdown, start, stop):
+    <span class="q">"""Smaller after losses, then nothing."""</span>
+    <span class="k">if</span> drawdown &gt;= stop:
+        <span class="k">return</span> <span class="n">0</span>
+    room = (stop - drawdown) / (stop - start)
+    <span class="k">return</span> size * min(<span class="n">1</span>, room)</code></pre>
+                        </figure>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section class="progress" id="progress">
@@ -108,7 +233,7 @@
                 <li>
                     <p class="state">Done</p>
                     <h3>Trading system</h3>
-                    <p>Data pipeline, backtester, risk management and automated execution: about 7,500 lines of Python and 160 automated tests.</p>
+                    <p>Data pipeline, backtester, risk management and automated execution, all written in-house.</p>
                 </li>
                 <li>
                     <p class="state">Done</p>
@@ -129,9 +254,9 @@
             <div class="figures">
                 <h3>Discretionary trading, first 32 days</h3>
                 <dl class="tiles">
-                    <div><dt>Trades</dt><dd>300+</dd></div>
-                    <div><dt>Win rate</dt><dd>86%</dd></div>
-                    <div><dt>Profit factor</dt><dd>1.23</dd></div>
+                    <div><dt>Trades</dt><dd>300+</dd><dd class="drawn"><i class="ticks" style="--of: 32; --on: 32"></i>Over 32 trading days</dd></div>
+                    <div><dt>Win rate</dt><dd>86%</dd><dd class="drawn"><i class="ticks" style="--of: 100; --on: 86"></i>86 winning trades out of 100</dd></div>
+                    <div><dt>Profit factor</dt><dd>1.23</dd><dd class="drawn"><i class="ticks" style="--of: 64; --on: 64"></i><i class="ticks lost" style="--of: 64; --on: 52"></i>$1.23 won for every $1 lost</dd></div>
                 </dl>
             </div>
             <div class="figures">
@@ -139,12 +264,12 @@
                 <div class="results">
                     <table>
                         <thead>
-                            <tr><th scope="col">Period</th><th scope="col">Return per year</th><th scope="col">Sharpe ratio</th><th scope="col">Worst drawdown</th></tr>
+                            <tr><th scope="col">Period</th><th scope="col" class="fall">Worst drawdown</th><th scope="col" class="rise">Return per year</th><th scope="col">Sharpe ratio</th></tr>
                         </thead>
                         <tbody>
-                            <tr><th scope="row">2005–2013</th><td>8.3%</td><td>0.72</td><td>−20.5%</td></tr>
-                            <tr><th scope="row">2014–2020</th><td>15.0%</td><td>1.18</td><td>−13.2%</td></tr>
-                            <tr><th scope="row">2021–2026</th><td>10.8%</td><td>0.95</td><td>−14.7%</td></tr>
+                            <tr><th scope="row">2005–2013</th><td class="fall"><span>−20.5% <i class="ticks" style="--on: calc(20.5 * var(--of) / 21)"></i></span></td><td class="rise"><span>8.3% <i class="ticks" style="--on: calc(8.3 * var(--of) / 21)"></i></span></td><td>0.72</td></tr>
+                            <tr><th scope="row">2014–2020</th><td class="fall"><span>−13.2% <i class="ticks" style="--on: calc(13.2 * var(--of) / 21)"></i></span></td><td class="rise"><span>15.0% <i class="ticks" style="--on: calc(15.0 * var(--of) / 21)"></i></span></td><td>1.18</td></tr>
+                            <tr><th scope="row">2021–2026</th><td class="fall"><span>−14.7% <i class="ticks" style="--on: calc(14.7 * var(--of) / 21)"></i></span></td><td class="rise"><span>10.8% <i class="ticks" style="--on: calc(10.8 * var(--of) / 21)"></i></span></td><td>0.95</td></tr>
                         </tbody>
                     </table>
                     <div class="notice">
@@ -152,16 +277,17 @@
                         <p>Past or simulated performance does not predict future performance.</p>
                     </div>
                 </div>
-                <dl class="method">
-                    <div><dt>Method</dt><dd>Long and short. Rules written before the tests, positions closed every evening, a stop on every position.</dd></div>
-                    <div><dt>Settings</dt><dd>The table is an average of 12 settings, not the best one picked afterwards. All 30 settings tested were profitable in all three periods.</dd></div>
-                    <div><dt>Losing years</dt><dd>About one year in six.</dd></div>
+                <dl class="notes">
+                    <div><dt>Rules</dt><dd>Long and short. Written before the tests, positions closed every evening, a stop on every position.</dd></div>
+                    <div><dt>Settings</dt><dd>All 30 settings tested were profitable in all three periods. The table is an average of 12, not the best one picked afterwards.<i class="ticks" style="--of: 30; --on: 30"></i></dd></div>
+                    <div><dt>Losing years</dt><dd>About one year in six.<i class="ticks" style="--of: 6; --on: 5"></i></dd></div>
+                    <div><dt>Machine learning</dt><dd>Tested too. It did not improve the results, so we left it out.</dd></div>
                 </dl>
             </div>
             <div class="figures">
                 <h3>US100 strategy, demo results</h3>
                 <dl class="tiles soon">
-                    <div><dt>60 sessions on a demo account</dt><dd>To come</dd></div>
+                    <div><dt>60 sessions on a demo account</dt><dd>To come</dd><dd class="drawn"><i class="ticks" style="--of: 60; --on: 0"></i></dd></div>
                 </dl>
             </div>
         </section>
@@ -206,8 +332,9 @@
 
     <script src="solids.js" defer></script>
     <script src="logo.js" defer></script>
-    <script src="paris.js" defer></script>
+    <script src="floor.js" defer></script>
     <script src="scene.js" defer></script>
+    <script src="luck.js" defer></script>
     <script src="script.js" defer></script>
 </body>
 </html>
