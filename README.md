@@ -7,6 +7,7 @@ One-page showcase site for RQT Capital, in English. Plain HTML, CSS and JavaScri
 | File | What it holds |
 | --- | --- |
 | `index.html` | All the text, the menu, the code samples, the progress figures and the contact form |
+| `team.html` | The Team page: one frame per person, then experience, education, certificates and skills |
 | `legal.html` | Legal notice, privacy, cookies and credits, in English and in French |
 | `style.css` | Colours, sizes and layout (the palette is at the top) |
 | `script.js` | Sideways scroll, menu, pointer, code tabs, contact form |
@@ -19,7 +20,7 @@ One-page showcase site for RQT Capital, in English. Plain HTML, CSS and JavaScri
 
 Every push to `main` updates the live site through GitHub Pages.
 
-**After changing a `.css` file, a `.js` file or a picture**, replace the number after `?v=` everywhere in `index.html`, `legal.html` and `style.css` (today's date works well). Browsers keep files for ten minutes: without a new number, a visitor could get the new page with the old style.
+**After changing a `.css` file, a `.js` file or a picture**, replace the number after `?v=` everywhere in `index.html`, `team.html`, `legal.html` and `style.css` (today's date works well). Browsers keep files for ten minutes: without a new number, a visitor could get the new page with the old style.
 
 ## The code samples
 
@@ -33,6 +34,12 @@ Everything is in `index.html`, under `<section class="progress" id="progress">`.
 - **Figures:** each `<div>` in `<dl class="tiles">` is one figure: a name, a value, and a small ruler. In the ruler, `--of` is the number of ticks and `--on` how many are lit. For a win rate of 86%, that is `--of: 100; --on: 86`. The profit factor has two rulers, the money won above the money lost: for 1.23, that is 64 ticks above 64 / 1.23 = 52.
 - **Backtest:** one `<tr>` per period. In each ruler of the table, the number after `calc(` is the figure itself. The notice beside the table (`<div class="notice">`) must stay next to the figures.
 - **Demo results:** during the demo, set `--on` to the number of sessions done and replace `To come` with, for example, `12 of 60`. Once the 60 sessions are over, put the results there.
+
+## Updating the Team page
+
+Everything is in `team.html`. To add someone, copy the whole `<article>` and change the texts. In the timeline, `class="now"` marks what is still going on. The page has no script: it ends on the still picture of the trading floor.
+
+Email addresses and phone numbers stay out of it: visitors use the contact form or LinkedIn.
 
 ## Legal notice
 
