@@ -19,6 +19,8 @@ One-page showcase site for RQT Capital, in English. Plain HTML, CSS and JavaScri
 
 Every push to `main` updates the live site through GitHub Pages.
 
+**After changing a `.css` file, a `.js` file or a picture**, replace the number after `?v=` everywhere in `index.html`, `legal.html` and `style.css` (today's date works well). Browsers keep files for ten minutes: without a new number, a visitor could get the new page with the old style.
+
 ## The code samples
 
 The three files shown in "Firm" are in `index.html`, inside `<div class="files">`. The screens and the wall of the trading floor read them from there: change the text once and the 3D room follows. They are short functions written for this site from published formulas. The real project stays private.

@@ -162,14 +162,14 @@ html:not(.js) .skyline,
 .skyline.off {
     background:
         url("img/logo.svg") 64% clamp(100px, 17svh, 190px) / clamp(200px, 29vw, 560px) auto no-repeat,
-        var(--night) url("img/overview.webp") 64% 50% / cover;
+        var(--night) url("img/overview.webp?v=20261231") 64% 50% / cover;
 }
 
 html:not(.js) footer .skyline,
 footer .skyline.off {
     background:
         url("img/logo.svg") 50% clamp(100px, 25svh, 270px) / clamp(200px, 27vw, 520px) auto no-repeat,
-        var(--night) url("img/contact.webp") 50% 50% / cover;
+        var(--night) url("img/contact.webp?v=20261231") 50% 50% / cover;
 }
 
 @media (orientation: portrait) {
