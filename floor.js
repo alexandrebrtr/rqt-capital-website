@@ -387,10 +387,10 @@ void main() {
     const VIEWS = {
         floor: {
             seed: 149594371,        // the same seed always gives the same desks and screens
-            frame({ wide, narrow, low, text }) {
+            frame({ narrow, low, text }) {
                 if (narrow) return { camera: [0, 2.3, 0.4], lens: [0.9, 0, within(text + 0.2, 0.66, 0.78)], sky: text + 0.16 };
-                if (low) return { camera: [-0.6, 2.2, 0.6], lens: [1.05, 0.1 * wide, 0.66], sky: 0.6 };
-                return { camera: [0, 2.35, 0], lens: [0.95, 0.10 * wide, 0.665], sky: 0.55 };
+                if (low) return { camera: [0, 2.2, 0.6], lens: [1.05, 0, 0.66], sky: 0.6 };
+                return { camera: [0, 2.35, 0], lens: [0.95, 0, 0.665], sky: 0.55 };
             },
             path: (time, look, pan, away) => [
                 look[0] * 0.35 + 0.22 * Math.sin(time * 0.11) + pan * 2.6,

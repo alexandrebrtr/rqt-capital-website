@@ -142,11 +142,9 @@
             ruler.height = 18 * dpr;
             ruler.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        // The letters stand above the title, or beside it on a phone held sideways
-        const title = $('h1');
-        first.resize(low.matches
-            ? { left: title.offsetLeft + title.offsetWidth, top: 76 }
-            : { top: width > 600 ? 88 : 74, bottom: title.offsetTop - 16 });
+        // The letters stand in the middle, between the menu and the title
+        const above = $('h1').offsetTop;
+        first.resize(low.matches ? { top: 70, bottom: above - 4 } : { top: width > 600 ? 88 : 74, bottom: above - 16 });
         second.resize({ top: low.matches ? 66 : 76, bottom: $('footer p').offsetTop - 16 });
         current();
     };

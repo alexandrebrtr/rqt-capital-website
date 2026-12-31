@@ -161,21 +161,21 @@ svg {
 html:not(.js) .skyline,
 .skyline.off {
     background:
-        url("img/logo.svg") 64% clamp(100px, 17svh, 190px) / clamp(200px, 29vw, 560px) auto no-repeat,
-        var(--night) url("img/overview.webp?v=20261231") 64% 50% / cover;
+        url("img/logo.svg") 50% clamp(100px, 17svh, 190px) / clamp(200px, 29vw, 560px) auto no-repeat,
+        var(--night) url("img/overview.webp?v=20261231b") 50% 50% / cover;
 }
 
 html:not(.js) footer .skyline,
 footer .skyline.off {
     background:
         url("img/logo.svg") 50% clamp(100px, 25svh, 270px) / clamp(200px, 27vw, 520px) auto no-repeat,
-        var(--night) url("img/contact.webp?v=20261231") 50% 50% / cover;
+        var(--night) url("img/contact.webp?v=20261231b") 50% 50% / cover;
 }
 
 @media (orientation: portrait) {
     html:not(.js) .stage .skyline,
     .stage .skyline.off {
-        background-position: 50% clamp(90px, 17svh, 220px), 64% 50%;
+        background-position: 50% clamp(90px, 17svh, 220px), 50% 50%;
     }
 }
 
@@ -1829,8 +1829,13 @@ footer p {
 
 /* Phone held sideways, or a very low window */
 @media (max-height: 540px) and (orientation: landscape) {
+    /* The title on one line leaves the room above it to the letters */
     h1 {
-        font-size: 30px;
+        font-size: min(30px, 3.8vw);
+    }
+
+    h1 br {
+        display: none;
     }
 
     .opening {
@@ -1841,6 +1846,12 @@ footer p {
         bottom: 28px;
     }
 
+    html:not(.js) .stage .skyline,
+    .stage .skyline.off {
+        background-position: 50% 76px, 50% 50%;
+        background-size: auto 19svh, cover;
+    }
+
     footer .skyline {
         -webkit-mask-image: linear-gradient(transparent, #000 11%, #000 53%, rgb(0 0 0 / 0.3) 60%);
         mask-image: linear-gradient(transparent, #000 11%, #000 53%, rgb(0 0 0 / 0.3) 60%);
@@ -1848,14 +1859,16 @@ footer p {
 
     .opening::before {
         left: -14%;
-        bottom: -10%;
-        width: 80%;
+        bottom: -30%;
+        width: 128%;
         height: 100%;
+        background: radial-gradient(closest-side, rgb(9 14 14 / 0.8), rgb(9 14 14 / 0.62) 50%, transparent);
     }
 
     .opening p {
-        max-width: 25em;
+        max-width: 37em;
         margin-top: 14px;
+        font-size: min(16px, 2.6vw);
     }
 
     .actions {
@@ -1904,6 +1917,14 @@ footer p {
         font-size: 15px;
         line-height: 1.45;
         text-wrap: pretty;
+    }
+}
+
+/* The smallest phones held sideways: the text of the last screen starts higher */
+@media (max-height: 340px) and (orientation: landscape) {
+    footer .skyline {
+        -webkit-mask-image: linear-gradient(transparent, #000 11%, #000 38%, rgb(0 0 0 / 0.3) 45%);
+        mask-image: linear-gradient(transparent, #000 11%, #000 38%, rgb(0 0 0 / 0.3) 45%);
     }
 }
 

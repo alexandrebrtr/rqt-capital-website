@@ -119,7 +119,7 @@ void main() {
         });
         canvas.addEventListener('webglcontextrestored', begin);
 
-        let w = 0, h = 0, unit = 0, middle = 0, centre = 0, text = 0, lens = [1, 0, 0.5], space = {};
+        let w = 0, h = 0, unit = 0, centre = 0, text = 0, lens = [1, 0, 0.5], space = {};
 
         // room: the free part of the canvas for the letters, in CSS pixels
         const resize = (to, room = space) => {
@@ -130,16 +130,14 @@ void main() {
             canvas.width = Math.round(w * scale);
             canvas.height = Math.round(h * scale);
             const wide = w / h, narrow = wide < 0.9, low = h < 540 && !narrow;
-            const { left = 0, top = 0, bottom = h } = room;
+            const { top = 0, bottom = h } = room;
             // All lengths are in screen heights, up from the bottom. The letters are 100 units high
             const menu = 1 - top / h;
             text = 1 - bottom / h;
-            const frame = Floor.frame(place, { wide, narrow, low, text });
+            const frame = Floor.frame(place, { narrow, low, text });
             lens = frame.lens;
             const under = Math.max(text, frame.sky), roof = Math.min(menu, frame.top ?? 1);
-            const from = Math.max(left / h - wide / 2, -wide / 2), until = wide / 2;
-            unit = Math.min(0.0021, (narrow ? 0.74 : 0.30) * wide / Logo.width, (until - from) * 0.86 / Logo.width, (roof - under) / 124);
-            middle = low ? (from + until) / 2 : lens[1];
+            unit = Math.min(0.0021, (narrow ? 0.74 : 0.30) * wide / Logo.width, (roof - under) / 124);
             centre = (roof + under) / 2;
             if (!ready) return;
             floor.resize(canvas.width, canvas.height, wide, frame);
@@ -152,7 +150,7 @@ void main() {
             const now = still ? 40 : time;
             logo.set({
                 time: now, leave,
-                word: [middle, centre + (still ? 0 : unit * 1.6 * Math.sin(now * 0.7)), unit],
+                word: [lens[1], centre + (still ? 0 : unit * 1.6 * Math.sin(now * 0.7)), unit],
                 turn: [look[0] * 0.30 + (still ? -0.24 : 0.24 * Math.sin(now * 0.29 - 1.3)), look[1] * -0.14 + 0.05],
                 come: [0, 1, 2].map(i => Math.min(1, Math.max(0, (now - 0.35 - i * 0.22) / 1.7)))
             });
