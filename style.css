@@ -36,9 +36,14 @@
 }
 
 html {
-    scroll-behavior: smooth;
     overscroll-behavior-x: none;
     background: var(--black);
+}
+
+/* Links glide inside a page. From another page, they lead straight to the right place: see script.js */
+html:not(.js),
+.settled {
+    scroll-behavior: smooth;
 }
 
 body {
@@ -162,14 +167,14 @@ html:not(.js) .skyline,
 .skyline.off {
     background:
         url("img/logo.svg") 50% clamp(100px, 17svh, 190px) / clamp(200px, 29vw, 560px) auto no-repeat,
-        var(--night) url("img/overview.webp?v=20261231d") 50% 50% / cover;
+        var(--night) url("img/overview.webp?v=20261231e") 50% 50% / cover;
 }
 
 html:not(.js) footer .skyline,
 footer .skyline.off {
     background:
         url("img/logo.svg") 50% clamp(100px, 25svh, 270px) / clamp(200px, 27vw, 520px) auto no-repeat,
-        var(--night) url("img/contact.webp?v=20261231d") 50% 50% / cover;
+        var(--night) url("img/contact.webp?v=20261231e") 50% 50% / cover;
 }
 
 @media (orientation: portrait) {
@@ -320,7 +325,8 @@ h1 {
 .walk::before,
 .luck figure::before,
 .code::before,
-.member::before {
+.member::before,
+.doors a::before {
     content: "";
     position: absolute;
     inset: 0 -1px;
@@ -513,24 +519,25 @@ h1 {
     left: 0;
 }
 
-/* Approach, Firm, Progress */
+/* Approach and Contact on the home page. Firm, Progress and Team have a page each */
 .tests,
-.firm,
-.progress,
 .contact {
     padding: clamp(110px, 17vh, 190px) var(--gutter) 0;
 }
 
+.page main {
+    padding: clamp(110px, 17vh, 190px) var(--gutter);
+}
+
 .tests h2,
-.firm h2,
-.progress h2,
 .contact h2 {
     font-size: clamp(33px, 4.15vw, 84px);
     line-height: 1.1;
 }
 
 .question h3,
-.software h3,
+.software h2,
+.figures h2,
 .figures h3 {
     font-size: clamp(25px, 2.35vw, 46px);
     font-weight: 430;
@@ -868,6 +875,58 @@ button.plain:hover {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+}
+
+/* The way to the other pages */
+.doors {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(14px, 2vw, 32px);
+    margin-top: clamp(84px, 14vh, 160px);
+}
+
+.doors a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px 28px;
+    align-items: end;
+    padding: clamp(26px, 2.6vw, 48px) clamp(22px, 2.4vw, 44px);
+    text-decoration: none;
+    border: solid var(--line);
+    border-width: 0 1px;
+    transition: background-color 0.25s;
+}
+
+.doors strong {
+    grid-column: 1 / 3;
+    font-size: clamp(25px, 2.35vw, 46px);
+    font-weight: 430;
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+}
+
+.doors span {
+    max-width: 27em;
+    text-wrap: pretty;
+    color: var(--text);
+}
+
+.doors svg {
+    width: 26px;
+    height: auto;
+    margin-bottom: 0.3em;
+    transition: transform 0.25s;
+}
+
+.doors a:hover {
+    background: rgb(228 246 243 / 0.06);
+}
+
+.doors a:hover svg {
+    transform: translateX(6px);
 }
 
 /* Firm */
@@ -1443,10 +1502,6 @@ footer p {
 }
 
 /* Team: one .member per person, then the background of that person */
-.team main {
-    padding: clamp(110px, 17vh, 190px) var(--gutter);
-}
-
 .member {
     position: relative;
     display: grid;
@@ -1661,8 +1716,6 @@ footer p {
 
     h1,
     .tests h2,
-    .firm h2,
-    .progress h2,
     .contact h2 {
         font-size: 5.6vw;
     }
@@ -1851,8 +1904,6 @@ footer p {
 
     h1,
     .tests h2,
-    .firm h2,
-    .progress h2,
     .contact h2 {
         font-size: 7.4vw;
     }
@@ -1889,7 +1940,8 @@ footer p {
         height: 340px;
     }
 
-    .tiles {
+    .tiles,
+    .doors {
         grid-auto-flow: row;
     }
 
@@ -2058,6 +2110,11 @@ footer p {
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
+    /* From one page to the next: a short cross-fade, where the browser knows how */
+    @view-transition {
+        navigation: auto;
+    }
+
     .js h1,
     .js .opening p,
     .js .actions {
@@ -2078,6 +2135,7 @@ footer p {
         .luck figure,
         .luck > div > *,
         .principles,
+        .doors a,
         .about,
         .software > *,
         .steps,
@@ -2127,7 +2185,7 @@ footer p {
 
 @media (prefers-reduced-motion: reduce) {
     html {
-        scroll-behavior: auto;
+        scroll-behavior: auto !important;
     }
 
     * {

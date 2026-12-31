@@ -80,6 +80,59 @@
 
     /* ---------- what the screens show ---------- */
 
+    // The code on the wall and on the screens: the three files shown on the Firm page, without their colours
+    const PYTHON = {
+        'deflated_sharpe.py': `from math import e, sqrt
+from statistics import NormalDist
+
+normal = NormalDist()
+EULER = 0.5772156649
+
+
+def best_by_luck(ideas, spread):
+    """The Sharpe ratio that the best of several
+    useless ideas reaches by luck alone."""
+    a = normal.inv_cdf(1 - 1 / ideas)
+    b = normal.inv_cdf(1 - 1 / (ideas * e))
+    return spread * ((1 - EULER) * a + EULER * b)
+
+
+def deflated_sharpe(sharpe, days, skew, kurtosis,
+                    ideas, spread):
+    """How sure we are that it is not luck."""
+    bar = best_by_luck(ideas, spread)
+    noise = (1 - skew * sharpe
+             + (kurtosis - 1) / 4 * sharpe ** 2)
+    score = (sharpe - bar) * sqrt(days - 1)
+    return normal.cdf(score / sqrt(noise))`,
+        'walk_forward.py': `def walk_forward(years, first=5):
+    """Learn from the past, meet a new year."""
+    for n in range(first, len(years)):
+        yield years[:n], years[n]
+
+
+def judge(strategy, prices, first=5):
+    """Only the years it has never seen count."""
+    years, results = sorted(prices), []
+    for past, new in walk_forward(years, first):
+        strategy.learn([prices[y] for y in past])
+        results += [strategy.trade(prices[new])]
+    return results`,
+        'position_size.py': `def position_size(capital, target, volatility,
+                  limit):
+    """The wilder the market, the smaller it is."""
+    leverage = min(target / volatility, limit)
+    return capital * leverage
+
+
+def after_losses(size, drawdown, start, stop):
+    """Smaller after losses, then nothing."""
+    if drawdown >= stop:
+        return 0
+    room = (stop - drawdown) / (stop - start)
+    return size * min(1, room)`
+    };
+
     const grey = (value, alpha = 1) => `rgb(${value * 255} ${value * 255} ${value * 255} / ${alpha})`;
     const WORDS = /(#.*|"""[\s\S]*?"""|"[^"]*"|\b(?:from|import|def|return|for|in|if|yield|range|len|sorted|min|max)\b|\b\d[\d.]*\b)/g;
 
@@ -209,8 +262,8 @@
     };
 
     // Twenty-eight screens, four side by side
-    const screens = files => {
-        const pen = drawing(2048, 2048), text = files.map(file => file.text).join('\n\n\n'), lines = text.split('\n').length;
+    const screens = () => {
+        const pen = drawing(2048, 2048), text = Object.values(PYTHON).join('\n\n\n'), lines = text.split('\n').length;
         for (let i = 0; i < TILES; i++) {
             const [w, h] = TILE;
             pen.save();
@@ -234,16 +287,16 @@
         return pen.canvas;
     };
 
-    // The wall: the three files of the page side by side. Below, on the same sheet, the clocks
-    const wall = files => {
-        const pen = drawing(2048, 1024), wide = 2048 / files.length;
-        files.forEach((file, i) => {
+    // The wall: the three files side by side. Below, on the same sheet, the clocks
+    const wall = () => {
+        const pen = drawing(2048, 1024), files = Object.entries(PYTHON), wide = 2048 / files.length;
+        files.forEach(([name, text], i) => {
             pen.fillStyle = grey(0.13);
             pen.fillRect(i * wide + 3, 3, wide - 6, 506);
             pen.fillStyle = grey(0.22);
             pen.fillRect(i * wide + 3, 3, wide - 6, 30);
-            write(pen, `# ${file.name}`, i * wide + 24, 11, 15, 20);
-            write(pen, file.text, i * wide + 24, 50, 17, 19);
+            write(pen, `# ${name}`, i * wide + 24, 11, 15, 20);
+            write(pen, text, i * wide + 24, 50, 17, 19);
         });
         return pen;
     };
@@ -560,14 +613,13 @@ void main() {
         };
     };
 
-    // To call first: the screens are drawn once the two fonts are there.
-    // files: the name and the text of each piece of code
-    window.Floor.load = async files => {
+    // To call first: the screens are drawn once the two fonts are there
+    window.Floor.load = async () => {
         if (sheets) return;
         await Promise.all(['17px "Fragment Mono"', '430 27px "Host Grotesk"'].map(font => document.fonts.load(font))).catch(() => {});
-        const pen = wall(files);
+        const pen = wall();
         clocks(pen);
-        sheets = { screens: screens(files), wall: pen };
+        sheets = { screens: screens(), wall: pen };
     };
 
     window.Floor.frame = (name, screen) => VIEWS[name].frame(screen);

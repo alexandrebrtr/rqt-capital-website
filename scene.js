@@ -67,9 +67,8 @@ void main() {
 
     const texels = Uint8Array.from({ length: 256 * 256 * 4 }, () => random() * 255);
 
-    // files: the code shown on the screens. onfail: the scene could not be drawn after all.
-    // Returns null when WebGL 2 is not available
-    window.Scene = (canvas, { place, files = [], still = false, onready, onfail }) => {
+    // onfail: the scene could not be drawn after all. Returns null when WebGL 2 is not available
+    window.Scene = (canvas, { place, still = false, onready, onfail }) => {
         const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
         if (!gl) return null;
 
@@ -105,7 +104,7 @@ void main() {
         };
         const begin = async () => {
             try {
-                await Floor.load(files);
+                await Floor.load();
                 if (!gl.isContextLost()) setup();
             } catch (error) {
                 console.warn('The animated scene is not available:', error);

@@ -1,16 +1,19 @@
 # RQT Capital website
 
-One-page showcase site for RQT Capital, in English. Plain HTML, CSS and JavaScript: nothing to install or build.
+Showcase site for RQT Capital, in English. Plain HTML, CSS and JavaScript: nothing to install or build.
 
 **Live site:** https://alexandrebrtr.github.io/rqt-capital-website/
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | All the text, the menu, the code samples, the progress figures and the contact form |
+| `index.html` | The home page: opening, approach and contact form |
+| `firm.html` | The Firm page: who we are, and the three code samples |
+| `progress.html` | The Progress page: the steps, the figures and the backtest |
 | `team.html` | The Team page: one frame per person, then experience, education, certificates and skills |
 | `legal.html` | Legal notice, privacy, cookies and credits, in English and in French |
 | `style.css` | Colours, sizes and layout (the palette is at the top) |
-| `script.js` | Sideways scroll, menu, pointer, code tabs, contact form |
+| `script.js` | Home page: sideways scroll, menu, pointer, contact form |
+| `tabs.js` | The three code tabs of the Firm page |
 | `scene.js` | The two scenes (first and last screens): reflections on the floor, glow and colours |
 | `floor.js` | The trading floor itself: desks, screens, code wall, clocks, and the two points of view |
 | `logo.js` | The RQT logo in 3D |
@@ -20,15 +23,17 @@ One-page showcase site for RQT Capital, in English. Plain HTML, CSS and JavaScri
 
 Every push to `main` updates the live site through GitHub Pages.
 
-**After changing a `.css` file, a `.js` file or a picture**, replace the number after `?v=` everywhere in `index.html`, `team.html`, `legal.html` and `style.css` (today's date works well). Browsers keep files for ten minutes: without a new number, a visitor could get the new page with the old style.
+The menu and the bottom of the page are written in each `.html` file: a new link goes into all of them.
+
+**After changing a `.css` file, a `.js` file or a picture**, replace the number after `?v=` everywhere in the five `.html` files and in `style.css` (today's date works well). Browsers keep files for ten minutes: without a new number, a visitor could get the new page with the old style.
 
 ## The code samples
 
-The three files shown in "Firm" are in `index.html`, inside `<div class="files">`. The screens and the wall of the trading floor read them from there: change the text once and the 3D room follows. They are short functions written for this site from published formulas. The real project stays private.
+The three files shown on the Firm page are in `firm.html`, inside `<div class="files">`. The screens and the wall of the trading floor show the same code, from `PYTHON` in `floor.js`: change both together. They are short functions written for this site from published formulas. The real project stays private.
 
-## Updating the Progress section
+## Updating the Progress page
 
-Everything is in `index.html`, under `<section class="progress" id="progress">`.
+Everything is in `progress.html`.
 
 - **Steps:** each `<li>` is one step. No class means done, `class="now"` means in progress, `class="next"` means still to come. Change the word in `<p class="state">` to match.
 - **Figures:** each `<div>` in `<dl class="tiles">` is one figure: a name, a value, and a small ruler. In the ruler, `--of` is the number of ticks and `--on` how many are lit. For a win rate of 86%, that is `--of: 100; --on: 86`. The profit factor has two rulers, the money won above the money lost: for 1.23, that is 64 ticks above 64 / 1.23 = 52.

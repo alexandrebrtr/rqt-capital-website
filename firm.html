@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firm | RQT Capital</title>
+    <meta name="description" content="RQT Capital trades for its own account only: no clients, no outside investors, and software written in-house.">
+    <meta name="theme-color" content="#060606">
+    <link rel="canonical" href="https://alexandrebrtr.github.io/rqt-capital-website/firm.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Firm | RQT Capital">
+    <meta property="og:description" content="No clients, no outside investors, and software of our own.">
+    <meta property="og:url" content="https://alexandrebrtr.github.io/rqt-capital-website/firm.html">
+    <meta property="og:image" content="https://alexandrebrtr.github.io/rqt-capital-website/img/share.jpg?v=20261231e">
+    <meta property="og:image:alt" content="The RQT logo above a trading floor at night, with code and charts on its screens">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=20261231e">
+</head>
+<body class="page">
+    <header class="bar">
+        <a class="pill logo" href="./" aria-label="RQT Capital, home page">
+            <svg viewBox="0 0 299.54 100" width="42" height="14" aria-hidden="true"><path d="M0 100V0H43A30 30 0 0 1 43 60H17V100ZM17 43H43A13 13 0 0 0 43 17H17ZM27.4 68L53 100H74.77L49.17 68ZM192.83 63.8A50 50 0 1 0 172.7 91.47L162.03 78.13A33 33 0 1 1 177.39 55H185.79ZM160.17 63L189.77 100H211.54L181.94 63ZM219.54 0H299.54V17H268.04V100H251.04V17H219.54Z"/></svg>
+            <span>Capital</span>
+        </a>
+        <nav class="pill" aria-label="Main">
+            <a href="./#top">Overview</a>
+            <a href="./#approach">Approach</a>
+            <a href="firm.html" aria-current="page">Firm</a>
+            <a href="progress.html">Progress</a>
+        </nav>
+        <a class="pill last" href="./#contact"><span>Contact</span></a>
+    </header>
+
+    <main>
+        <div class="statement">
+            <h1>No clients, <br>no outside investors</h1>
+            <p>RQT Capital trades for its own account only. We have nothing to sell, so a strategy has a single job: to hold up in live markets, after costs.</p>
+        </div>
+        <p class="about"><span>RQT Capital is a personal research project, founded in Paris by <a href="https://www.linkedin.com/in/alexandre-berthier-dg" target="_blank" rel="noopener noreferrer">Alexandre Berthier de Grandry</a>. It is not a company yet. We study US equity indices, write our own rules, and build the software that will trade them.</span></p>
+        <div class="software">
+            <div>
+                <h2>Our software <br>is our own</h2>
+                <p>It is written in Python, from the first price to the last order. These three functions show how we work. They are short versions, and they run as they are.</p>
+                <dl>
+                    <div><dt>Lines of Python</dt><dd>~7,500</dd></div>
+                    <div><dt>Automated tests</dt><dd>160</dd></div>
+                </dl>
+            </div>
+            <div class="code">
+                <div class="files">
+                    <figure>
+                        <figcaption><b>deflated_sharpe.py</b> Takes the share of luck out of a result. After Bailey and López de Prado, 2014.</figcaption>
+                        <pre><code><span class="k">from</span> math <span class="k">import</span> e, sqrt
+<span class="k">from</span> statistics <span class="k">import</span> NormalDist
+
+normal = NormalDist()
+EULER = <span class="n">0.5772156649</span>
+
+
+<span class="k">def</span> <span class="f">best_by_luck</span>(ideas, spread):
+    <span class="q">"""The Sharpe ratio that the best of several
+    useless ideas reaches by luck alone."""</span>
+    a = normal.inv_cdf(<span class="n">1</span> - <span class="n">1</span> / ideas)
+    b = normal.inv_cdf(<span class="n">1</span> - <span class="n">1</span> / (ideas * e))
+    <span class="k">return</span> spread * ((<span class="n">1</span> - EULER) * a + EULER * b)
+
+
+<span class="k">def</span> <span class="f">deflated_sharpe</span>(sharpe, days, skew, kurtosis,
+                    ideas, spread):
+    <span class="q">"""How sure we are that it is not luck."""</span>
+    bar = <span class="f">best_by_luck</span>(ideas, spread)
+    noise = (<span class="n">1</span> - skew * sharpe
+             + (kurtosis - <span class="n">1</span>) / <span class="n">4</span> * sharpe ** <span class="n">2</span>)
+    score = (sharpe - bar) * sqrt(days - <span class="n">1</span>)
+    <span class="k">return</span> normal.cdf(score / sqrt(noise))</code></pre>
+                    </figure>
+                    <figure>
+                        <figcaption><b>walk_forward.py</b> Judges a strategy only on years it has never seen.</figcaption>
+                        <pre><code><span class="k">def</span> <span class="f">walk_forward</span>(years, first=<span class="n">5</span>):
+    <span class="q">"""Learn from the past, meet a new year."""</span>
+    <span class="k">for</span> n <span class="k">in</span> range(first, len(years)):
+        <span class="k">yield</span> years[:n], years[n]
+
+
+<span class="k">def</span> <span class="f">judge</span>(strategy, prices, first=<span class="n">5</span>):
+    <span class="q">"""Only the years it has never seen count."""</span>
+    years, results = sorted(prices), []
+    <span class="k">for</span> past, new <span class="k">in</span> <span class="f">walk_forward</span>(years, first):
+        strategy.learn([prices[y] <span class="k">for</span> y <span class="k">in</span> past])
+        results += [strategy.trade(prices[new])]
+    <span class="k">return</span> results</code></pre>
+                    </figure>
+                    <figure>
+                        <figcaption><b>position_size.py</b> Sets the size by risk, and cuts it after losses.</figcaption>
+                        <pre><code><span class="k">def</span> <span class="f">position_size</span>(capital, target, volatility,
+                  limit):
+    <span class="q">"""The wilder the market, the smaller it is."""</span>
+    leverage = min(target / volatility, limit)
+    <span class="k">return</span> capital * leverage
+
+
+<span class="k">def</span> <span class="f">after_losses</span>(size, drawdown, start, stop):
+    <span class="q">"""Smaller after losses, then nothing."""</span>
+    <span class="k">if</span> drawdown &gt;= stop:
+        <span class="k">return</span> <span class="n">0</span>
+    room = (stop - drawdown) / (stop - start)
+    <span class="k">return</span> size * min(<span class="n">1</span>, room)</code></pre>
+                    </figure>
+                </div>
+            </div>
+        </div>
+
+        <nav class="doors" aria-label="Read on">
+            <a href="progress.html">
+                <strong>Our progress</strong>
+                <span>The first 32 trading days, the backtest and the next steps.</span>
+                <svg viewBox="0 0 16 10" width="16" height="10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4"/></svg>
+            </a>
+        </nav>
+    </main>
+
+    <footer>
+        <div class="skyline" aria-hidden="true"></div>
+        <p>RQT Capital is a personal project, not yet a company. It does not manage money for third parties, provide investment services or seek investors. Nothing on this site is investment advice. Past or simulated performance does not predict future performance.</p>
+        <div class="close">
+            <span>© 2026 RQT Capital</span>
+            <a href="team.html">Team</a>
+            <a href="legal.html">Legal notice</a>
+            <a href="legal.html#privacy">Privacy and cookies</a>
+            <a href="#top">Back to top</a>
+        </div>
+    </footer>
+
+    <script src="tabs.js?v=20261231e" defer></script>
+</body>
+</html>

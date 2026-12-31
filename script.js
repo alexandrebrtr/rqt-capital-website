@@ -16,9 +16,6 @@
 
     /* ---------- the two scenes of the trading floor ---------- */
 
-    // Its screens show the code of the page
-    const files = $$('.code code').map(code => ({ name: code.dataset.name, text: code.textContent }));
-
     const scene = (element, place) => {
         let skyline = null, room, quality = 1, before = 0, sum = 0, count = 0, settled = false, born = null;
         // a still picture takes over when the scene cannot be drawn
@@ -37,7 +34,7 @@
             age: time => (skyline?.ready ? time - (born ??= time) : 0),
             start() {
                 if (skyline || view.off) return;
-                skyline = Scene(element, { place, files, still, onready, onfail });
+                skyline = Scene(element, { place, still, onready, onfail });
                 if (!skyline) onfail();
                 view.resize();
             },
@@ -240,8 +237,6 @@
         const middle = scrollY + innerHeight / 2;
         const approach = still ? $('#approach').offsetTop : journey.offsetTop + (stops[1] + innerHeight) / 2;
         const id = middle >= $('#contact').offsetTop ? 'contact'
-            : middle >= $('#progress').offsetTop ? 'progress'
-            : middle >= $('#firm').offsetTop ? 'firm'
             : middle >= approach ? 'approach' : 'top';
         for (const link of links) {
             if (link.hash === `#${id}`) link.setAttribute('aria-current', 'true');
@@ -250,6 +245,7 @@
     };
 
     layout();
+    addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('settled'), 100));
     addEventListener('scroll', current, { passive: true });
     new ResizeObserver(() => {
         if (stage.clientWidth !== width || stage.clientHeight !== height) layout();
@@ -315,42 +311,6 @@
         stage.addEventListener('pointerdown', () => ring.classList.add('press'));
         addEventListener('pointerup', () => ring.classList.remove('press'));
     }
-
-    /* ---------- code: the three files share one window ---------- */
-
-    const pages = $$('.files figure'), tabs = document.createElement('div');
-    tabs.className = 'tabs';
-    tabs.setAttribute('role', 'tablist');
-    tabs.setAttribute('aria-label', 'Files');
-    const open = chosen => pages.forEach((page, i) => {
-        page.classList.toggle('open', i === chosen);
-        tabs.children[i].setAttribute('aria-selected', i === chosen);
-        tabs.children[i].tabIndex = i === chosen ? 0 : -1;
-    });
-    pages.forEach((page, i) => {
-        const tab = document.createElement('button');
-        tab.type = 'button';
-        tab.id = `file-${i}`;
-        const [name, ending] = $('b', page).textContent.split('.');
-        const extension = document.createElement('span');
-        extension.textContent = `.${ending}`;
-        tab.append(name, extension);
-        tab.setAttribute('role', 'tab');
-        tab.setAttribute('aria-controls', page.id = `code-${i}`);
-        page.setAttribute('role', 'tabpanel');
-        page.setAttribute('aria-labelledby', tab.id);
-        tab.addEventListener('click', () => open(i));
-        tabs.append(tab);
-    });
-    tabs.addEventListener('keydown', event => {
-        const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-        if (!by) return;
-        const next = (pages.findIndex(page => page.classList.contains('open')) + by + pages.length) % pages.length;
-        open(next);
-        tabs.children[next].focus();
-    });
-    $('.files').before(tabs);
-    open(0);
 
     /* ---------- contact form ---------- */
 
